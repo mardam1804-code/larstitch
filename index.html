@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#18181B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Larstitch — Commercial Tailor & Fashion Atelier Suite</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        ivory: '#FAF8F5',
+                        alabaster: '#F3EFEA',
+                        ink: '#18181B',
+                        charcoal: '#27272A',
+                        muted: '#71717A',
+                        accent: {
+                            DEFAULT: 'var(--accent-color, #C59B27)',
+                            soft: 'var(--accent-soft, #FBF6E8)',
+                            dark: 'var(--accent-dark, #9A7617)'
+                        },
+                        emerald: {
+                            DEFAULT: '#065F46',
+                            soft: '#ECFDF5'
+                        },
+                        burgundy: {
+                            DEFAULT: '#881337',
+                            soft: '#FFF1F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent-color: #C59B27;
+            --accent-soft: #FBF6E8;
+            --accent-dark: #9A7617;
+        }
+        body {
+            background-color: #FAF8F5;
+            color: #18181B;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-display {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .font-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom sleek scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFEA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6D3D1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* Print styles supporting both A4 and 58mm/80mm Thermal POS Receipts */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+            }
+            #printable-area.thermal-mode {
+                width: 78mm !important;
+                padding: 4mm !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 md:bottom-5 md:top-auto z-50 flex flex-col gap-2 pointer-events-none max-w-[92vw]"></div>
+
+    <!-- ==================== ANDROID / MOBILE TOP HEADER (< 768px) ==================== -->
+    <header class="md:hidden bg-ink text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-accent text-ink flex items-center justify-center font-display font-bold text-xl shadow-xs shrink-0" id="mobile-brand-monogram">L</div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-display font-bold text-lg text-white leading-none truncate" id="mobile-brand-name">Larstitch</h1>
+                    <span id="mobile-lic-badge" onclick="openLicenseModal()" class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-accent/25 text-accent border border-accent/40 cursor-pointer">DEMO</span>
+                </div>
+                <p class="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Offline Ready • Saved Locally
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openOrderModal()" class="px-3 py-2 rounded-xl bg-accent text-ink font-bold text-xs flex items-center gap-1 shadow-xs active:scale-95 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>New Order</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== WINDOWS / DESKTOP LEFT SIDEBAR (>= 768px) ==================== -->
+    <aside id="desktop-sidebar" class="hidden md:flex sticky top-0 left-0 z-30 h-screen w-68 lg:w-72 bg-ink text-white flex-col justify-between shrink-0 transition-all duration-300 border-r border-stone-800">
+        <div class="overflow-y-auto">
+            <!-- Brand Header -->
+            <div class="p-5 border-b border-stone-800/90">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-accent text-ink flex items-center justify-center font-display font-bold text-2xl shadow-md shrink-0" id="sidebar-brand-monogram">L</div>
+                        <div class="min-w-0">
+                            <h1 class="font-display font-bold text-xl text-white truncate leading-tight" id="sidebar-brand-name">Larstitch</h1>
+                            <p class="text-[11px] text-accent truncate mt-0.5" id="sidebar-brand-tagline">Bespoke Couture & Tailoring</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebarCollapse()" title="Collapse Sidebar (Ctrl+B)" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-charcoal transition">
+                        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3.5 space-y-1" id="desktop-nav">
+                <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Command Center</span>
+                </button>
+                <button onclick="navigateTo('clients')" data-nav="clients" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Clients & Measurements</span>
+                </button>
+                <button onclick="navigateTo('fabrics')" data-nav="fabrics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Cloth & Fabric Vault</span>
+                </button>
+                <button onclick="navigateTo('orders')" data-nav="orders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="scissors" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Orders & Costing</span>
+                </button>
+                <button onclick="navigateTo('deliveries')" data-nav="deliveries" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="package-check" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Delivery & Pickup</span>
+                </button>
+                <button onclick="navigateTo('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all">
+                    <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label truncate">Settings & White-Label</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Quick Actions & License Status -->
+        <div class="p-4 border-t border-stone-800/90 space-y-2.5 bg-charcoal/40">
+            <button onclick="openOrderModal()" class="w-full py-2.5 px-4 rounded-xl bg-accent hover:opacity-95 text-ink font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span class="sidebar-label">New Order (Alt+N)</span>
+            </button>
+
+            <button onclick="openLicenseModal()" id="desktop-license-card" class="w-full p-2.5 rounded-xl bg-charcoal hover:bg-stone-800 border border-stone-700/70 flex items-center justify-between text-left transition">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-accent flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span class="sidebar-label" id="sidebar-lic-status">1-Mo Demo Trial</span>
+                    </div>
+                    <div class="text-[10px] text-stone-400 sidebar-label truncate mt-0.5" id="sidebar-lic-expiry">30d left • Request Commercial Key</div>
+                </div>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+            </button>
+
+            <div class="flex items-center justify-between text-[10px] text-stone-400 px-1 pt-0.5">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> <span class="sidebar-label">Saved Locally</span></span>
+                <span class="sidebar-label" id="vendor-credit-sidebar">Powered by Larhall</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== ANDROID / MOBILE FIXED BOTTOM NAV BAR (< 768px) ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+        <button onclick="navigateTo('dashboard')" data-mob-nav="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+            <span>Home</span>
+        </button>
+        <button onclick="navigateTo('clients')" data-mob-nav="clients" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+            <span>Clients</span>
+        </button>
+        <button onclick="navigateTo('fabrics')" data-mob-nav="fabrics" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="layers" class="w-5 h-5 mb-0.5"></i>
+            <span>Fabrics</span>
+        </button>
+        <button onclick="navigateTo('orders')" data-mob-nav="orders" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="scissors" class="w-5 h-5 mb-0.5"></i>
+            <span>Orders</span>
+        </button>
+        <button onclick="navigateTo('more')" data-mob-nav="more" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold transition">
+            <i data-lucide="menu" class="w-5 h-5 mb-0.5"></i>
+            <span>More</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1480px] mx-auto w-full">
+
+        <!-- License Expiry Banner (Shown only if expired) -->
+        <div id="expired-banner" class="hidden mb-5 p-4 rounded-2xl bg-burgundy text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+            <div class="flex items-center gap-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6 text-rose-200 shrink-0"></i>
+                <div>
+                    <h4 class="font-bold text-sm">Commercial Software License Expired</h4>
+                    <p class="text-xs text-rose-100">Creating new orders is paused. Existing records remain readable offline. Enter a 12-month renewal key to unlock.</p>
+                </div>
+            </div>
+            <button onclick="openLicenseModal()" class="px-4 py-2 rounded-xl bg-white text-burgundy font-bold text-xs shrink-0">Activate License</button>
+        </div>
+
+        <!-- ==================== VIEW 1: DASHBOARD (COMMAND CENTER) ==================== -->
+        <section id="view-dashboard" class="view-section space-y-6">
+            <!-- Top Title & Omnisearch -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Workshop Command Center</span>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-soft text-emerald">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald"></span> Offline Ready • Saved Locally
+                        </span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5" id="dash-welcome-heading">Larstitch Atelier Overview</h2>
+                </div>
+
+                <!-- Global Quick Search + Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div class="relative sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="global-quick-search" oninput="handleGlobalSearch()" placeholder="Search LST-XXXX, client, phone..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-accent shadow-2xs">
+                        <!-- Quick Search Dropdown Results -->
+                        <div id="global-search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-stone-200 shadow-xl z-40 max-h-80 overflow-y-auto divide-y divide-stone-100"></div>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-2">
+                        <button onclick="openClientModal()" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-accent text-ink text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-accent-dark"></i>
+                            <span>+ Client</span>
+                        </button>
+                        <button onclick="openOrderModal()" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="plus" class="w-4 h-4 text-accent"></i>
+                            <span>New Order</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Core KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4" id="dashboard-kpis">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Main Grid: Urgent Delivery & Fitting Queue + Active Orders Table -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Urgent Delivery & Fitting Queue -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-ink">Urgent Delivery & Fitting Queue</h3>
+                            <p class="text-xs text-muted">1-tap workflow progression & deadlines</p>
+                        </div>
+                        <button onclick="navigateTo('deliveries')" class="text-xs font-bold text-accent-dark hover:underline">All Pickups</button>
+                    </div>
+                    <div id="dashboard-urgent-queue" class="space-y-3 flex-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Recent Orders & Financial Ledger -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-ink">Active Workshop Orders</h3>
+                            <p class="text-xs text-muted">Tracking codes, workmanship & balances</p>
+                        </div>
+                        <button onclick="navigateTo('orders')" class="text-xs font-bold text-accent-dark hover:underline">Full Ledger</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-stone-100 text-[11px] uppercase tracking-wider text-muted">
+                                    <th class="pb-2.5 font-semibold">Code / Client</th>
+                                    <th class="pb-2.5 font-semibold">Stage</th>
+                                    <th class="pb-2.5 font-semibold text-right">Total</th>
+                                    <th class="pb-2.5 font-semibold text-right">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-orders-table" class="divide-y divide-stone-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: CLIENTS & MEASUREMENTS ==================== -->
+        <section id="view-clients" class="view-section hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Bespoke Client Registry</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">Clients & Measurements</h2>
+                </div>
+                <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-accent"></i>
+                    <span>Add Client & Measurements</span>
+                </button>
+            </div>
+
+            <!-- Search & Category Filter -->
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200/90 flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="client-search" oninput="renderClients()" placeholder="Search client name, phone, or style notes..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                </div>
+                <select id="client-category-filter" onchange="renderClients()" class="px-4 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    <option value="ALL">All Categories</option>
+                    <option value="Men's Native / Agbada / Senators">Men's Native / Agbada / Senators</option>
+                    <option value="Women's Couture / Aso-Ebi">Women's Couture / Aso-Ebi</option>
+                    <option value="Corporate Suits / Bridal">Corporate Suits / Bridal</option>
+                </select>
+            </div>
+
+            <!-- Clients Cards Grid -->
+            <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: CLOTH & FABRIC VAULT ==================== -->
+        <section id="view-fabrics" class="view-section hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Textile & COM Inventory</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">Cloth & Fabric Vault</h2>
+                </div>
+                <button onclick="openFabricModal()" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4 text-accent"></i>
+                    <span>Log Fabric / Client Cloth</span>
+                </button>
+            </div>
+
+            <!-- Separate Tabs: Atelier Fabric Stock vs Client-Supplied Cloth (COM) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200/90 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setFabricTab('ALL')" data-fab-tab="ALL" class="fab-tab px-4 py-2 rounded-xl text-xs font-bold transition">All Textiles</button>
+                    <button onclick="setFabricTab('Atelier Fabric Stock')" data-fab-tab="Atelier Fabric Stock" class="fab-tab px-4 py-2 rounded-xl text-xs font-bold transition">Atelier Fabric Stock</button>
+                    <button onclick="setFabricTab('Client-Supplied Cloth (COM)')" data-fab-tab="Client-Supplied Cloth (COM)" class="fab-tab px-4 py-2 rounded-xl text-xs font-bold transition">Client-Supplied Cloth (COM)</button>
+                </div>
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="fabric-search" oninput="renderFabrics()" placeholder="Search fabric, shelf tag, client..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                </div>
+            </div>
+
+            <!-- Fabrics Grid -->
+            <div id="fabrics-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: ORDERS, COSTING & LEDGER ==================== -->
+        <section id="view-orders" class="view-section hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Production & Billing</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">Orders, Costing & Ledger</h2>
+                </div>
+                <button onclick="openOrderModal()" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4 text-accent"></i>
+                    <span>Create Bespoke Order</span>
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200/90 space-y-3">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="order-search" oninput="renderOrders()" placeholder="Search LST-XXXX, client name, outfit style, or tailor..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    </div>
+                    <select id="order-payment-filter" onchange="renderOrders()" class="px-4 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        <option value="ALL">All Payment Statuses</option>
+                        <option value="BALANCE_DUE">Balance Due</option>
+                        <option value="PAID_FULL">Paid in Full</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 overflow-x-auto pb-1" id="order-stage-pills">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Orders List -->
+            <div id="orders-list" class="space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: DELIVERY & PICKUP TRACKER ==================== -->
+        <section id="view-deliveries" class="view-section hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Dispatch & Handover</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">Delivery & Pickup Tracker</h2>
+                </div>
+                <div class="flex flex-wrap gap-2" id="delivery-tabs">
+                    <button onclick="setDeliveryTab('READY')" data-del-tab="READY" class="del-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">Ready for Pickup</button>
+                    <button onclick="setDeliveryTab('FITTING')" data-del-tab="FITTING" class="del-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">Upcoming Fittings</button>
+                    <button onclick="setDeliveryTab('PRODUCTION')" data-del-tab="PRODUCTION" class="del-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">In Production</button>
+                    <button onclick="setDeliveryTab('DELIVERED')" data-del-tab="DELIVERED" class="del-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">Delivered</button>
+                </div>
+            </div>
+
+            <div id="deliveries-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 6: MOBILE "MORE" MENU (< 768px) ==================== -->
+        <section id="view-more" class="view-section hidden space-y-4 md:hidden">
+            <div>
+                <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Atelier Operations</p>
+                <h2 class="font-display text-2xl font-bold text-ink">More Tools & Settings</h2>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 divide-y divide-stone-100 overflow-hidden shadow-2xs">
+                <button onclick="navigateTo('deliveries')" class="w-full p-4 flex items-center justify-between text-left active:bg-ivory">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-accent-soft text-accent-dark flex items-center justify-center"><i data-lucide="package-check" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="font-bold text-sm text-ink">Delivery & Pickup Tracker</div>
+                            <div class="text-xs text-muted">Ready outfits, SMS alerts & handovers</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                </button>
+
+                <button onclick="navigateTo('settings')" class="w-full p-4 flex items-center justify-between text-left active:bg-ivory">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-alabaster text-ink flex items-center justify-center"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="font-bold text-sm text-ink">White-Label & App Settings</div>
+                            <div class="text-xs text-muted">Shop name, currency, theme & JSON backup</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                </button>
+
+                <button onclick="openLicenseModal()" class="w-full p-4 flex items-center justify-between text-left active:bg-ivory">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-soft text-emerald flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="font-bold text-sm text-ink">Commercial License Manager</div>
+                            <div class="text-xs text-muted" id="mobile-more-lic-text">1-Month Demo Trial • Upgrade to Pro</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+                </button>
+
+                <button onclick="triggerPwaInstallPrompt()" id="mobile-install-row" class="w-full p-4 flex items-center justify-between text-left active:bg-ivory">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-ink text-accent flex items-center justify-center"><i data-lucide="smartphone" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="font-bold text-sm text-ink">Install Offline App (Android / PC)</div>
+                            <div class="text-xs text-muted">Add Larstitch to Home Screen / Desktop</div>
+                        </div>
+                    </div>
+                    <i data-lucide="download" class="w-4 h-4 text-muted"></i>
+                </button>
+            </div>
+
+            <div class="text-center text-xs text-muted pt-4" id="mobile-vendor-credit">Powered by Larhall</div>
+        </section>
+
+        <!-- ==================== VIEW 7: SETTINGS & WHITE-LABEL CUSTOMIZATION ==================== -->
+        <section id="view-settings" class="view-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent-dark">Commercial Customization Engine</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-0.5">White-Label & Atelier Settings</h2>
+                </div>
+                <button onclick="openLicenseModal()" class="px-4 py-2.5 rounded-xl bg-ink text-accent text-xs font-bold flex items-center gap-2 self-start sm:self-auto shadow-xs">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                    <span>Activate / Renew 12-Month License</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- White-Label Identity Form -->
+                <form onsubmit="saveWhiteLabelSettings(event)" class="lg:col-span-7 bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 space-y-4 shadow-2xs">
+                    <h3 class="font-display text-xl font-bold text-ink border-b border-stone-100 pb-3">Shop Branding, Currency & Theme</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Atelier / Shop Name *</label>
+                            <input type="text" id="set-shop-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Tagline / Specialty</label>
+                            <input type="text" id="set-tagline" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Shop Phone / WhatsApp</label>
+                            <input type="text" id="set-phone" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Currency Symbol</label>
+                            <select id="set-currency" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num focus:outline-none focus:border-accent">
+                                <option value="₦">₦ (Nigerian Naira)</option>
+                                <option value="$">$ (US Dollar)</option>
+                                <option value="£">£ (British Pound)</option>
+                                <option value="€">€ (Euro)</option>
+                                <option value="₵">₵ (Ghanaian Cedi)</option>
+                                <option value="KSh">KSh (Kenyan Shilling)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Thermal POS Width</label>
+                            <select id="set-thermal-width" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num focus:outline-none focus:border-accent">
+                                <option value="80mm">80mm Standard POS</option>
+                                <option value="58mm">58mm Mobile Bluetooth</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Workshop Tax / VAT (%)</label>
+                            <input type="number" step="0.1" min="0" max="50" id="set-tax" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num focus:outline-none focus:border-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Workshop Address</label>
+                            <input type="text" id="set-address" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">Primary Accent Theme</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="theme-swatches">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="accentTheme" value="#C59B27" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-ink peer-checked:ring-2 peer-checked:ring-ink/20 flex items-center gap-2 text-xs font-semibold">
+                                    <span class="w-4 h-4 rounded-full bg-[#C59B27] shrink-0"></span> Royal Gold
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="accentTheme" value="#1B4332" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-ink peer-checked:ring-2 peer-checked:ring-ink/20 flex items-center gap-2 text-xs font-semibold">
+                                    <span class="w-4 h-4 rounded-full bg-[#1B4332] shrink-0"></span> Emerald
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="accentTheme" value="#7F1D1D" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-ink peer-checked:ring-2 peer-checked:ring-ink/20 flex items-center gap-2 text-xs font-semibold">
+                                    <span class="w-4 h-4 rounded-full bg-[#7F1D1D] shrink-0"></span> Burgundy
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="accentTheme" value="#1E293B" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-stone-200 peer-checked:border-ink peer-checked:ring-2 peer-checked:ring-ink/20 flex items-center gap-2 text-xs font-semibold">
+                                    <span class="w-4 h-4 rounded-full bg-[#1E293B] shrink-0"></span> Midnight Navy
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Receipt & Invoice Footer Note</label>
+                            <input type="text" id="set-footer-note" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Software Vendor Credit</label>
+                            <input type="text" id="set-vendor-credit" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-sm font-bold transition shadow-sm">Save White-Label Configuration</button>
+                </form>
+
+                <!-- Offline PWA Install, Backup & Commercial Reset Utilities -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Android & Windows App Installation Card -->
+                    <div class="bg-ink text-white rounded-2xl p-5 sm:p-6 space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-lg bg-accent text-ink text-[10px] font-bold uppercase tracking-wider">Offline PWA Ready</span>
+                            <i data-lucide="smartphone-charging" class="w-5 h-5 text-accent"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold">Install on Android & Windows</h3>
+                        <p class="text-xs text-stone-300 leading-relaxed">
+                            Larstitch runs 100% offline. On <strong>Android Chrome</strong>, tap <em>Menu (⋮) → Install App / Add to Home Screen</em>. On <strong>Windows Edge/Chrome</strong>, click the <em>Install Icon</em> in the address bar to run as a native desktop window.
+                        </p>
+                        <button onclick="triggerPwaInstallPrompt()" class="w-full py-2.5 rounded-xl bg-accent text-ink font-bold text-xs hover:opacity-95 transition">
+                            Trigger Native App Install
+                        </button>
+                    </div>
+
+                    <!-- Offline Backup & Demo Reset Card -->
+                    <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 space-y-4 shadow-2xs">
+                        <h3 class="font-display text-xl font-bold text-ink border-b border-stone-100 pb-2.5">Data Backup & Demo Reset</h3>
+                        <p class="text-xs text-muted leading-relaxed">
+                            Export a portable JSON backup to migrate between an Android phone and a Windows PC, or clear demo records before handing over to a live shop.
+                        </p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="exportJsonBackup()" class="px-3.5 py-2.5 rounded-xl bg-alabaster hover:bg-stone-200 text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="download" class="w-4 h-4 text-accent-dark"></i> Export JSON
+                            </button>
+                            <label class="px-3.5 py-2.5 rounded-xl bg-alabaster hover:bg-stone-200 text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-accent-dark"></i> Restore JSON
+                                <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 space-y-2">
+                            <button onclick="loadSampleAtelierData(true)" class="w-full py-2.5 rounded-xl bg-accent-soft hover:opacity-90 text-accent-dark text-xs font-bold transition">
+                                Restore Demo Data
+                            </button>
+                            <button onclick="clearDemoDataFreshStart()" class="w-full py-2.5 rounded-xl bg-burgundy-soft hover:bg-rose-100 text-burgundy text-xs font-bold transition">
+                                Clear Demo Data (Fresh Start)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- MODALS                                                                    -->
+    <!-- ========================================================================= -->
+
+    <!-- 1. COMMERCIAL 12-MONTH LICENSE ACTIVATION & RENEWAL MODAL (CLIENT ONLY) -->
+    <div id="modal-license" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-stone-200 my-auto overflow-hidden">
+            <div class="bg-ink text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-accent"></i>
+                    <div>
+                        <h3 class="font-display text-xl font-bold leading-none">Commercial Software License</h3>
+                        <p class="text-[11px] text-stone-400 mt-1" id="lic-modal-vendor-credit">Powered by Larhall</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-license')" class="p-1.5 rounded-lg hover:bg-charcoal text-stone-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- License Status Card -->
+                <div class="p-4 rounded-2xl bg-ivory border border-stone-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-muted">Subscription Status</span>
+                        <span id="lic-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-accent-dark">1-Month Demo Trial</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                        <div>
+                            <span class="text-muted block">Licensed Atelier:</span>
+                            <strong class="text-ink" id="lic-shop-display">Larstitch</strong>
+                        </div>
+                        <div>
+                            <span class="text-muted block">Device / Shop ID:</span>
+                            <div class="flex items-center gap-1.5">
+                                <strong class="font-num text-ink" id="lic-machine-id">LST-SHOP-001</strong>
+                                <button type="button" onclick="copyShopBindingInfo()" title="Copy Shop Name & Device ID to Request Commercial License" class="text-accent-dark hover:underline text-[10px] font-bold">Copy ID</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-muted block">Valid Until:</span>
+                            <strong class="font-num text-ink" id="lic-expiry-date">-</strong>
+                        </div>
+                        <div>
+                            <span class="text-muted block">Days Remaining:</span>
+                            <strong class="font-num text-emerald" id="lic-days-left">30 Days</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activate / Renew Key Input -->
+                <form onsubmit="activateCommercialKey(event)" class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted">Enter 12-Month Commercial Activation Key</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="lic-key-input" required placeholder="LARSTITCH-XXXX-XXXX-XXXX-XXXX" class="flex-1 px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-xs sm:text-sm font-num uppercase focus:outline-none focus:border-accent">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-ink text-white text-xs font-bold hover:bg-charcoal transition shrink-0">Activate Key</button>
+                    </div>
+                    <p class="text-[11px] text-muted leading-relaxed">
+                        You are currently evaluating the <strong>1-Month Demo License</strong>. Tap <strong>Copy ID</strong> above and send your <strong>Atelier Name</strong> and <strong>Device ID</strong> to your software vendor to request your 12-month commercial license key.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CLIENT & BESPOKE MEASUREMENTS MODAL -->
+    <div id="modal-client" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-end md:items-center justify-center md:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl md:rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-stone-200">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-ink" id="modal-client-title">Add Client & Bespoke Measurements</h3>
+                    <p class="text-xs text-muted">Anatomical tailoring measurements in Inches (")</p>
+                </div>
+                <button onclick="closeModal('modal-client')" class="p-2 rounded-xl hover:bg-alabaster text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form id="form-client" onsubmit="saveClient(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="client-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Client Full Name *</label>
+                        <input type="text" id="client-name" required placeholder="e.g., Alhaji Musa Danjuma" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Phone / WhatsApp *</label>
+                        <input type="tel" id="client-phone" required placeholder="e.g., +234 803 123 4567" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num focus:outline-none focus:border-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Wardrobe Category</label>
+                        <select id="client-category" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                            <option value="Men's Native / Agbada / Senators">Men's Native / Agbada / Senators</option>
+                            <option value="Women's Couture / Aso-Ebi">Women's Couture / Aso-Ebi</option>
+                            <option value="Corporate Suits / Bridal">Corporate Suits / Bridal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Body Profile Label</label>
+                        <input type="text" id="client-profile-label" value="Standard Bespoke Profile" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Fit Preference</label>
+                        <select id="client-fit" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                            <option value="Tailored / Slim Fit">Tailored / Slim Fit</option>
+                            <option value="Classic / Regular Fit" selected>Classic / Regular Fit</option>
+                            <option value="Relaxed / Flowing Agbada">Relaxed / Flowing Agbada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Comprehensive Tailor Measurement Sheet -->
+                <div class="bg-ivory p-4 rounded-2xl border border-stone-200/80 space-y-3">
+                    <h4 class="font-display text-lg font-bold text-ink">Upper Body & Agbada / Gown Measurements (Inches)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Neck</label><input type="text" id="m-neck" placeholder="16.5" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Shoulder</label><input type="text" id="m-shoulder" placeholder="18.5" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Chest / Bust</label><input type="text" id="m-chest" placeholder="42" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Underbust</label><input type="text" id="m-underbust" placeholder="32" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Top / Gown Length</label><input type="text" id="m-topLength" placeholder="35" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Agbada Length</label><input type="text" id="m-agbadaLength" placeholder="60" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Agbada Span</label><input type="text" id="m-agbadaSpan" placeholder="54" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Sleeve Length</label><input type="text" id="m-sleeve" placeholder="25.5" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Bicep / Round Sleeve</label><input type="text" id="m-bicep" placeholder="15" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Wrist / Cuff</label><input type="text" id="m-wrist" placeholder="9.5" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                    </div>
+                </div>
+
+                <div class="bg-ivory p-4 rounded-2xl border border-stone-200/80 space-y-3">
+                    <h4 class="font-display text-lg font-bold text-ink">Lower Body Measurements (Inches)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Waist</label><input type="text" id="m-waist" placeholder="35" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Hip</label><input type="text" id="m-hip" placeholder="41" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Trouser / Skirt Length</label><input type="text" id="m-trouserLength" placeholder="41" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Thigh</label><input type="text" id="m-thigh" placeholder="25" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Knee</label><input type="text" id="m-knee" placeholder="18" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Calf</label><input type="text" id="m-calf" placeholder="15.5" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                        <div><label class="block text-[11px] font-semibold text-muted mb-1">Ankle / Base</label><input type="text" id="m-ankle" placeholder="14" class="w-full px-3 py-2 rounded-lg bg-white border border-stone-200 text-sm font-num"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Style & Posture Notes</label>
+                    <textarea id="client-notes" rows="2" placeholder="e.g., Sloping right shoulder, prefers invisible cuff zip, stiff collar fusing..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
+                    <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2.5 rounded-xl bg-alabaster text-ink text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-ink text-white text-sm font-bold shadow-sm">Save Client Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. FABRIC / CLOTH MODAL -->
+    <div id="modal-fabric" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-end md:items-center justify-center md:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl md:rounded-2xl max-w-xl w-full shadow-2xl border border-stone-200">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold text-ink" id="modal-fabric-title">Log Fabric / Client Cloth</h3>
+                <button onclick="closeModal('modal-fabric')" class="p-2 rounded-xl hover:bg-alabaster text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-fabric" onsubmit="saveFabric(event)" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" id="fabric-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Inventory Category *</label>
+                        <select id="fabric-category" onchange="toggleFabricCategoryFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                            <option value="Atelier Fabric Stock">Atelier Fabric Stock</option>
+                            <option value="Client-Supplied Cloth (COM)">Client-Supplied Cloth (COM)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Shelf / Bin Tag Number *</label>
+                        <input type="text" id="fabric-tag" required placeholder="e.g., BIN-A04" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num focus:outline-none focus:border-accent">
+                    </div>
+                </div>
+
+                <div id="fabric-com-client-box" class="hidden">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Linked Client (Owner of Cloth) *</label>
+                    <select id="fabric-client-id" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Fabric Name *</label>
+                        <input type="text" id="fabric-name" required placeholder="e.g., Italian Super 150s Cashmere" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Textile Type</label>
+                        <select id="fabric-type" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm">
+                            <option value="Cashmere / Senator Wool">Cashmere / Senator Wool</option>
+                            <option value="Guinea Brocade / Atiku">Guinea Brocade / Atiku</option>
+                            <option value="French Lace / Guipure">French Lace / Guipure</option>
+                            <option value="Aso-Oke / Jacquard">Aso-Oke / Jacquard</option>
+                            <option value="Ankara / Wax Print">Ankara / Wax Print</option>
+                            <option value="Silk / Mikado / Linen">Silk / Mikado / Linen</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Color Swatch</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="color" id="fabric-color" value="#1E293B" class="w-9 h-9 rounded-lg border border-stone-200 cursor-pointer shrink-0">
+                            <input type="text" id="fabric-color-name" placeholder="Navy" class="w-full px-2.5 py-2 rounded-xl bg-ivory border border-stone-200 text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Yards *</label>
+                        <input type="number" step="0.5" min="0" id="fabric-yards" required placeholder="10" class="w-full px-3 py-2 rounded-xl bg-ivory border border-stone-200 text-sm font-num">
+                    </div>
+                    <div id="fabric-cost-wrap">
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Cost / Yard</label>
+                        <input type="number" min="0" id="fabric-cost-yard" value="0" class="w-full px-3 py-2 rounded-xl bg-ivory border border-stone-200 text-sm font-num">
+                    </div>
+                    <div id="fabric-sell-wrap">
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Sell / Yard</label>
+                        <input type="number" min="0" id="fabric-sell-yard" value="0" class="w-full px-3 py-2 rounded-xl bg-ivory border border-stone-200 text-sm font-num">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Notes</label>
+                    <input type="text" id="fabric-notes" placeholder="e.g., 60-inch width, includes matching lining..." class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-stone-200 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2 border-t border-stone-100">
+                    <button type="button" onclick="closeModal('modal-fabric')" class="px-4 py-2.5 rounded-xl bg-alabaster text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-ink text-white text-sm font-bold">Save Fabric</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. BESPOKE ORDER & COSTING MODAL -->
+    <div id="modal-order" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-end md:items-center justify-center md:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-3xl md:rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-stone-200">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-ink" id="modal-order-title">New Bespoke Order</h3>
+                    <p class="text-xs text-muted">Tracking code <span class="font-num font-bold text-ink" id="modal-order-code">LST-XXXX</span></p>
+                </div>
+                <button onclick="closeModal('modal-order')" class="p-2 rounded-xl hover:bg-alabaster text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form id="form-order" onsubmit="saveOrder(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="order-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Client *</label>
+                        <select id="order-client-id" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Outfit Style *</label>
+                        <input type="text" id="order-style" required placeholder="e.g., 3-Piece Hand-Embroidered Agbada" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm focus:outline-none focus:border-accent">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Delivery Date *</label>
+                        <input type="date" id="order-due-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Production Stage</label>
+                        <select id="order-stage" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm">
+                            <option value="Cutting">1. Cutting</option>
+                            <option value="Sewing">2. Sewing</option>
+                            <option value="Embroidery">3. Embroidery</option>
+                            <option value="Fitting">4. Fitting</option>
+                            <option value="Finishing">5. Finishing</option>
+                            <option value="Ready">6. Ready</option>
+                            <option value="Delivered">7. Delivered</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Assigned Tailor</label>
+                        <input type="text" id="order-tailor" placeholder="e.g., Master Musa" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm">
+                    </div>
+                </div>
+
+                <!-- Fabric Link -->
+                <div class="bg-ivory p-3.5 rounded-2xl border border-stone-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Fabric Selection (Stock or Client COM)</label>
+                        <select id="order-fabric-id" onchange="handleOrderFabricChange()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-muted mb-1">Yards Used</label>
+                        <input type="number" step="0.5" min="0" id="order-yards" value="0" oninput="handleOrderFabricChange()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num">
+                    </div>
+                </div>
+
+                <!-- Financial Breakdown -->
+                <div class="bg-accent-soft/60 p-4 rounded-2xl border border-accent/30 space-y-3">
+                    <h4 class="font-display text-lg font-bold text-ink">Financial & Costing Breakdown</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Workmanship Fee</label>
+                            <input type="number" min="0" id="cost-workmanship" value="0" oninput="calculateOrderBill()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Fabric Cost</label>
+                            <input type="number" min="0" id="cost-fabric" value="0" oninput="calculateOrderBill()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Embroidery / Acc.</label>
+                            <input type="number" min="0" id="cost-embroidery" value="0" oninput="calculateOrderBill()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Discount</label>
+                            <input type="number" min="0" id="cost-discount" value="0" oninput="calculateOrderBill()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-accent/20">
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Advance / Deposit Paid</label>
+                            <input type="number" min="0" id="cost-paid" value="0" oninput="calculateOrderBill()" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-num font-bold text-emerald">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-muted mb-1">Payment Channel</label>
+                            <select id="cost-channel" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="POS">POS</option>
+                                <option value="Cash">Cash</option>
+                            </select>
+                        </div>
+                        <div class="bg-white rounded-xl p-2.5 border border-stone-200 flex flex-col justify-center font-num">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-muted font-sans">Total (+Tax):</span>
+                                <span id="bill-total-preview" class="font-bold text-ink">₦0</span>
+                            </div>
+                            <div class="flex justify-between text-xs mt-1">
+                                <span class="text-muted font-sans">Balance Due:</span>
+                                <span id="bill-balance-preview" class="font-bold text-burgundy">₦0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Tailoring & Embroidery Notes</label>
+                    <textarea id="order-notes" rows="2" placeholder="Design specifications, button type, monogram details..." class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-stone-200 text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2 border-t border-stone-100">
+                    <button type="button" onclick="closeModal('modal-order')" class="px-4 py-2.5 rounded-xl bg-alabaster text-sm font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-ink text-white text-sm font-bold shadow-sm">Save Bespoke Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. DUAL PRINT MODAL (A4 INVOICE / MEASUREMENT SHEET + 58MM/80MM THERMAL POS RECEIPT) -->
+    <div id="modal-print" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 my-auto">
+            <div class="px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 no-print">
+                <h3 class="font-display text-lg font-bold text-ink" id="print-modal-title">Document Preview</h3>
+                <div class="flex items-center gap-2">
+                    <div id="print-mode-switcher" class="flex rounded-xl bg-alabaster p-1 text-xs font-bold">
+                        <button onclick="setPrintLayout('A4')" id="btn-layout-a4" class="px-2.5 py-1 rounded-lg bg-ink text-white transition">A4 Sheet</button>
+                        <button onclick="setPrintLayout('THERMAL')" id="btn-layout-thermal" class="px-2.5 py-1 rounded-lg text-muted hover:text-ink transition">80mm Thermal POS</button>
+                    </div>
+                    <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-accent text-ink text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print</span>
+                    </button>
+                    <button onclick="closeModal('modal-print')" class="p-1.5 rounded-xl hover:bg-alabaster text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto bg-alabaster/50 flex justify-center">
+                <div id="printable-area" class="bg-white w-full p-6 sm:p-8 rounded-xl shadow-xs border border-stone-200 text-ink">
+                    <!-- Dynamic Print Content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. INSTALLMENT PAYMENT MODAL -->
+    <div id="modal-payment" class="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-stone-200">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold text-ink">Record Installment Payment</h3>
+                <button onclick="closeModal('modal-payment')" class="p-1.5 rounded-xl hover:bg-alabaster text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitInstallment(event)" class="p-5 space-y-4">
+                <input type="hidden" id="pay-order-id">
+                <div class="p-3.5 rounded-xl bg-ivory border border-stone-200 text-xs space-y-1">
+                    <div class="flex justify-between"><span class="text-muted">Order Code:</span><strong class="font-num" id="pay-code">-</strong></div>
+                    <div class="flex justify-between"><span class="text-muted">Client:</span><strong id="pay-client">-</strong></div>
+                    <div class="flex justify-between"><span class="text-muted">Balance Due:</span><strong class="font-num text-burgundy" id="pay-balance">₦0</strong></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Amount Paid Now *</label>
+                    <input type="number" id="pay-amount" min="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm font-num font-bold focus:outline-none focus:border-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Payment Channel</label>
+                    <select id="pay-channel" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-stone-200 text-sm">
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="POS">POS</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-payment')" class="px-4 py-2 rounded-xl bg-alabaster text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald text-white text-xs font-bold">Confirm Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- APPLICATION LOGIC, PWA MANIFEST/SW & COMMERCIAL LICENSING                 -->
+    <!-- ========================================================================= -->
+    <script>
+        const STORAGE_KEY = 'larstitch_commercial_suite_v2';
+        const STAGES = ['Cutting', 'Sewing', 'Embroidery', 'Fitting', 'Finishing', 'Ready', 'Delivered'];
+
+        let deferredInstallPrompt = null;
+        let currentActiveView = 'dashboard';
+        let currentFabricTab = 'ALL';
+        let currentOrderStagePill = 'ALL';
+        let currentDeliveryTab = 'READY';
+        let currentPrintOrderId = null;
+        let currentPrintLayout = 'A4';
+
+        // Default Application State
+        let state = {
+            settings: {
+                shopName: 'Larstitch',
+                tagline: 'Bespoke Couture & Tailoring Atelier',
+                phone: '+234 809 440 2026',
+                address: 'Suite 12, Heritage Plaza, Victoria Island, Lagos',
+                currency: '₦',
+                thermalWidth: '80mm',
+                taxRate: 0,
+                accentColor: '#C59B27',
+                vendorCredit: 'Powered by Larhall',
+                footerNote: 'Thank you for choosing Larstitch. Deposits are non-refundable once cutting commences. Unclaimed garments after 60 days attract storage fees.'
+            },
+            license: {
+                machineId: 'LST-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-26',
+                activatedKey: 'LARSTITCH-DEMO-30DAY-TRIAL',
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                plan: '1-Month Demo Trial'
+            },
+            clients: [],
+            fabrics: [],
+            orders: []
+        };
+
+        // ==================== 1. EMBEDDED OFFLINE PWA MANIFEST & SERVICE WORKER ====================
+        function setupOfflinePwa() {
+            const manifestObj = {
+                name: `${state.settings.shopName} — Tailor & Fashion Atelier Suite`,
+                short_name: state.settings.shopName,
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#FAF8F5',
+                theme_color: '#18181B',
+                icons: [
+                    {
+                        src: `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%2318181B"/><text x="50" y="68" font-family="Georgia,serif" font-size="60" font-weight="bold" fill="%23C59B27" text-anchor="middle">${(state.settings.shopName || 'L')[0]}</text></svg>`,
+                        sizes: '192x192',
+                        type: 'image/svg+xml'
+                    }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const linkEl = document.createElement('link');
+            linkEl.rel = 'manifest';
+            linkEl.href = manifestUrl;
+            document.head.appendChild(linkEl);
+
+            // Inline Offline Service Worker Blob (if supported over HTTPS/localhost)
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE = 'larstitch-offline-v1';
+                    self.addEventListener('install', e => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('fetch', e => {
+                        e.respondWith(
+                            fetch(e.request).then(res => {
+                                const clone = res.clone();
+                                caches.open(CACHE).then(c => c.put(e.request, clone));
+                                return res;
+                            }).catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+        }
+
+        function createAutomaticDesktopShortcut() {
+            const safeName = (state.settings.shopName || 'Larstitch').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const targetUrl = window.location.href;
+            const shortcutContent = [
+                '[InternetShortcut]',
+                `URL=${targetUrl}`,
+                'IconIndex=0',
+                'HotKey=0'
+            ].join('\r\n');
+
+            const blob = new Blob([shortcutContent], { type: 'application/internet-shortcut' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${safeName}_Desktop_Shortcut.url`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+        }
+
+        function triggerPwaInstallPrompt() {
+            const isAndroid = /Android/i.test(navigator.userAgent);
+
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then((choice) => {
+                    if (choice && choice.outcome === 'accepted') {
+                        showToast(`${state.settings.shopName} installed! Desktop & Home Screen shortcut created.`);
+                    }
+                    deferredInstallPrompt = null;
+                });
+                return;
+            }
+
+            if (isAndroid) {
+                showToast('Android: Tap Chrome Menu (⋮) → "Install App" or "Add to Home Screen" to create shortcut.');
+            } else {
+                createAutomaticDesktopShortcut();
+                showToast(`Desktop shortcut (${state.settings.shopName}_Desktop_Shortcut.url) downloaded! Move it to your Desktop.`);
+            }
+        }
+
+        // ==================== 2. PERSISTENCE & WHITE-LABEL ENGINE ====================
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                applyBrandingAndTheme();
+            } catch (err) {
+                showToast('Storage warning: Unable to save locally.', 'error');
+            }
+        }
+
+        function applyBrandingAndTheme() {
+            const s = state.settings;
+            const initial = (s.shopName || 'L').trim().charAt(0).toUpperCase();
+
+            // Dynamic CSS Variables for Theme
+            const themeMap = {
+                '#C59B27': { soft: '#FBF6E8', dark: '#9A7617' },
+                '#1B4332': { soft: '#ECFDF5', dark: '#132F23' },
+                '#7F1D1D': { soft: '#FFF1F2', dark: '#5C1414' },
+                '#1E293B': { soft: '#F1F5F9', dark: '#0F172A' }
+            };
+            const palette = themeMap[s.accentColor] || themeMap['#C59B27'];
+            document.documentElement.style.setProperty('--accent-color', s.accentColor);
+            document.documentElement.style.setProperty('--accent-soft', palette.soft);
+            document.documentElement.style.setProperty('--accent-dark', palette.dark);
+
+            // Brand Names & Monograms
+            document.title = `${s.shopName} — Tailor & Fashion Atelier Suite`;
+            document.getElementById('mobile-brand-name').textContent = s.shopName;
+            document.getElementById('mobile-brand-monogram').textContent = initial;
+            document.getElementById('sidebar-brand-name').textContent = s.shopName;
+            document.getElementById('sidebar-brand-monogram').textContent = initial;
+            document.getElementById('sidebar-brand-tagline').textContent = s.tagline;
+            document.getElementById('dash-welcome-heading').textContent = `${s.shopName} Workshop Overview`;
+
+            // Vendor Credit
+            const creditText = s.vendorCredit || 'Powered by Larhall';
+            document.getElementById('vendor-credit-sidebar').textContent = creditText;
+            document.getElementById('mobile-vendor-credit').textContent = creditText;
+            document.getElementById('lic-modal-vendor-credit').textContent = creditText;
+
+            // Populate Settings Inputs
+            document.getElementById('set-shop-name').value = s.shopName;
+            document.getElementById('set-tagline').value = s.tagline;
+            document.getElementById('set-phone').value = s.phone;
+            document.getElementById('set-currency').value = s.currency;
+            document.getElementById('set-thermal-width').value = s.thermalWidth || '80mm';
+            document.getElementById('set-tax').value = s.taxRate || 0;
+            document.getElementById('set-address').value = s.address;
+            document.getElementById('set-vendor-credit').value = creditText;
+            document.getElementById('set-footer-note').value = s.footerNote;
+
+            document.querySelectorAll('input[name="accentTheme"]').forEach(r => {
+                r.checked = (r.value === s.accentColor);
+            });
+
+            updateLicenseUI();
+        }
+
+        function saveWhiteLabelSettings(e) {
+            e.preventDefault();
+            state.settings.shopName = document.getElementById('set-shop-name').value.trim() || 'Larstitch';
+            state.settings.tagline = document.getElementById('set-tagline').value.trim();
+            state.settings.phone = document.getElementById('set-phone').value.trim();
+            state.settings.currency = document.getElementById('set-currency').value;
+            state.settings.thermalWidth = document.getElementById('set-thermal-width').value || '80mm';
+            state.settings.taxRate = Number(document.getElementById('set-tax').value) || 0;
+            state.settings.address = document.getElementById('set-address').value.trim();
+            state.settings.vendorCredit = document.getElementById('set-vendor-credit').value.trim();
+            state.settings.footerNote = document.getElementById('set-footer-note').value.trim();
+
+            const selectedTheme = document.querySelector('input[name="accentTheme"]:checked');
+            if (selectedTheme) state.settings.accentColor = selectedTheme.value;
+
+            saveState();
+            showToast('White-label branding & currency saved.');
+        }
+
+        // ==================== 3. COMMERCIAL 12-MONTH LICENSE ACTIVATION (CLIENT VERIFIER ONLY) ====================
+        function isLicenseValid() {
+            const today = new Date().toISOString().split('T')[0];
+            return state.license.expiresAt >= today;
+        }
+
+        function updateLicenseUI() {
+            const today = new Date();
+            const exp = new Date(state.license.expiresAt);
+            const daysLeft = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+            const valid = daysLeft >= 0;
+            const isDemo = (state.license.activatedKey || '').includes('DEMO') || (state.license.plan || '').toLowerCase().includes('demo');
+
+            document.getElementById('lic-shop-display').textContent = state.settings.shopName;
+            document.getElementById('lic-machine-id').textContent = state.license.machineId;
+            document.getElementById('lic-expiry-date').textContent = state.license.expiresAt;
+            document.getElementById('lic-days-left').textContent = valid ? `${daysLeft} Days` : 'Expired';
+            document.getElementById('lic-days-left').className = valid ? (isDemo ? 'font-num text-accent-dark' : 'font-num text-emerald') : 'font-num text-burgundy';
+
+            const pill = document.getElementById('lic-status-pill');
+            const mobBadge = document.getElementById('mobile-lic-badge');
+            const sideStatus = document.getElementById('sidebar-lic-status');
+            const sideExp = document.getElementById('sidebar-lic-expiry');
+            const mobMoreText = document.getElementById('mobile-more-lic-text');
+            const banner = document.getElementById('expired-banner');
+
+            if (valid && isDemo) {
+                pill.textContent = '1-Month Demo Trial (30 Days)';
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-soft text-accent-dark';
+                mobBadge.textContent = 'DEMO';
+                mobBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-accent/25 text-accent border border-accent/40 cursor-pointer';
+                sideStatus.textContent = '1-Mo Demo Trial';
+                sideExp.textContent = `${daysLeft}d left • Request Commercial Key`;
+                if (mobMoreText) mobMoreText.textContent = `1-Month Demo (${daysLeft}d left) • Request Pro Key`;
+                banner.classList.add('hidden');
+            } else if (valid) {
+                pill.textContent = `Active (${state.license.plan || '12-Month Commercial'})`;
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-soft text-emerald';
+                mobBadge.textContent = 'PRO';
+                mobBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald/30 text-emerald-300 border border-emerald-500/30 cursor-pointer';
+                sideStatus.textContent = '12-Mo Commercial Pro';
+                sideExp.textContent = `${daysLeft}d left • Offline Ready`;
+                if (mobMoreText) mobMoreText.textContent = `Active Commercial Pro (${daysLeft}d left)`;
+                banner.classList.add('hidden');
+            } else {
+                pill.textContent = isDemo ? '1-Month Demo Expired' : 'Commercial License Expired';
+                pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-burgundy-soft text-burgundy';
+                mobBadge.textContent = 'EXP';
+                mobBadge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-burgundy text-rose-100 border border-rose-400/40 cursor-pointer';
+                sideStatus.textContent = isDemo ? 'Demo Expired' : 'License Expired';
+                sideExp.textContent = 'Click to activate commercial key';
+                if (mobMoreText) mobMoreText.textContent = 'Expired • Activate Commercial License';
+                banner.classList.remove('hidden');
+            }
+        }
+
+        function openLicenseModal() {
+            updateLicenseUI();
+            openModal('modal-license');
+        }
+
+        function copyShopBindingInfo() {
+            const info = `Larstitch License Request\nAtelier Name: ${state.settings.shopName}\nDevice ID: ${state.license.machineId}`;
+            const tmp = document.createElement('textarea');
+            tmp.value = info;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('Atelier Name & Device ID copied!');
+        }
+
+        // Deterministic Checksum Verifier matching Larstitch_KeyGen.html (No key generator inside client app)
+        function computeDeterministicChecksum(bindingSeed, expiryCompact, tierCode) {
+            const secretSalt = 'LARHALL_LARSTITCH_COMMERCIAL_2026';
+            const raw = `${secretSalt}|${bindingSeed.toUpperCase().replace(/[^A-Z0-9]/g, '')}|${expiryCompact}|${tierCode}`;
+            let h1 = 0x811c9dc5;
+            let h2 = 0x1b873593;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw.charCodeAt(i);
+                h1 ^= ch;
+                h1 = Math.imul(h1, 0x01000193);
+                h2 ^= (ch + i * 13);
+                h2 = Math.imul(h2, 0x85ebca6b);
+            }
+            const segA = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '9').slice(0, 4);
+            const segB = (h2 >>> 0).toString(36).toUpperCase().padStart(4, 'K').slice(0, 4);
+            return `${segA}-${segB}`;
+        }
+
+        function activateCommercialKey(e) {
+            e.preventDefault();
+            const rawKey = document.getElementById('lic-key-input').value.trim().toUpperCase();
+            // Expected Format: LARSTITCH-YYYYMMDD-TIER-SEGA-SEGB (e.g., LARSTITCH-20271211-PRO1-8F2A-91C4)
+            const parts = rawKey.split('-');
+
+            if (parts.length === 5 && parts[0] === 'LARSTITCH' && /^\d{8}$/.test(parts[1])) {
+                const expCompact = parts[1];
+                const tierCode = parts[2];
+                const providedCheck = `${parts[3]}-${parts[4]}`;
+
+                const expectedForShop = computeDeterministicChecksum(state.settings.shopName, expCompact, tierCode);
+                const expectedForDevice = computeDeterministicChecksum(state.license.machineId, expCompact, tierCode);
+                const expectedUniversal = computeDeterministicChecksum('UNIVERSAL', expCompact, tierCode);
+
+                if (providedCheck === expectedForShop || providedCheck === expectedForDevice || providedCheck === expectedUniversal) {
+                    const formattedExpiry = `${expCompact.slice(0, 4)}-${expCompact.slice(4, 6)}-${expCompact.slice(6, 8)}`;
+                    const todayStr = new Date().toISOString().split('T')[0];
+
+                    if (formattedExpiry < todayStr) {
+                        showToast('This license key has already expired.', 'error');
+                        return;
+                    }
+
+                    state.license.activatedKey = rawKey;
+                    state.license.expiresAt = formattedExpiry;
+                    state.license.plan = tierCode === 'ENT1' ? '12-Month Enterprise Multi-Seat' : '12-Month Commercial Pro';
+                    saveState();
+                    showToast(`Commercial License Activated until ${formattedExpiry}!`);
+                    document.getElementById('lic-key-input').value = '';
+                    closeModal('modal-license');
+                    return;
+                }
+            }
+
+            showToast('Invalid license key for this Atelier Name or Device ID.', 'error');
+        }
+
+        // ==================== 4. HELPERS & DEMO DATA ====================
+        function fmtMoney(val) {
+            const num = Number(val) || 0;
+            return `${state.settings.currency}${num.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        }
+
+        function generateTrackingCode() {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            return `LST-${num}`;
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'error' ? 'bg-burgundy text-white' : 'bg-ink text-white border border-accent/50';
+            el.className = `${style} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 opacity-0 -translate-y-2 pointer-events-auto`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-300' : 'bg-accent'}"></span><span>${msg}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+            setTimeout(() => {
+                el.classList.add('opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function loadSampleAtelierData(notify = true) {
+            const today = new Date();
+            const offsetDate = (days) => {
+                const d = new Date(today);
+                d.setDate(d.getDate() + days);
+                return d.toISOString().split('T')[0];
+            };
+
+            state.clients = [
+                {
+                    id: 'CL-01',
+                    name: 'Chief Adewale Ogunleye',
+                    phone: '+234 803 412 8890',
+                    category: "Men's Native / Agbada / Senators",
+                    profileLabel: 'Royal Agbada & Senator Fit',
+                    fit: 'Relaxed / Flowing Agbada',
+                    notes: 'Prefers stiff collar fusing and deep side trouser pockets.',
+                    measurements: {
+                        neck: '17', shoulder: '19.5', chest: '44', underbust: '',
+                        topLength: '36', agbadaLength: '60', agbadaSpan: '56',
+                        sleeve: '26', bicep: '16', wrist: '10',
+                        waist: '37', hip: '43', trouserLength: '42', thigh: '26', knee: '19', calf: '16', ankle: '15'
+                    }
+                },
+                {
+                    id: 'CL-02',
+                    name: 'Barr. Zainab Abubakar',
+                    phone: '+234 809 774 3310',
+                    category: "Women's Couture / Aso-Ebi",
+                    profileLabel: 'Corset Gown & Aso-Ebi',
+                    fit: 'Tailored / Slim Fit',
+                    notes: 'Boned corset waist with detachable reception train.',
+                    measurements: {
+                        neck: '14', shoulder: '15.5', chest: '36', underbust: '29.5',
+                        topLength: '60', agbadaLength: '', agbadaSpan: '',
+                        sleeve: '23', bicep: '12.5', wrist: '7',
+                        waist: '28', hip: '40', trouserLength: '41', thigh: '23', knee: '16', calf: '14', ankle: '12'
+                    }
+                },
+                {
+                    id: 'CL-03',
+                    name: 'Dr. Chinedu Okafor',
+                    phone: '+234 812 900 4421',
+                    category: 'Corporate Suits / Bridal',
+                    profileLabel: 'Bespoke Tuxedo & Kaftan',
+                    fit: 'Tailored / Slim Fit',
+                    notes: 'Slight drop on left shoulder; tapered ankle opening.',
+                    measurements: {
+                        neck: '16', shoulder: '18', chest: '40', underbust: '',
+                        topLength: '33', agbadaLength: '', agbadaSpan: '',
+                        sleeve: '25', bicep: '14.5', wrist: '9',
+                        waist: '33', hip: '39', trouserLength: '40.5', thigh: '24', knee: '17', calf: '15', ankle: '13.5'
+                    }
+                }
+            ];
+
+            state.fabrics = [
+                {
+                    id: 'FB-01',
+                    category: 'Atelier Fabric Stock',
+                    tag: 'BIN-A01',
+                    clientId: '',
+                    name: 'Italian Super 150s Cashmere Wool',
+                    type: 'Cashmere / Senator Wool',
+                    color: '#1E293B',
+                    colorName: 'Midnight Navy',
+                    yards: 16,
+                    costPerYard: 16000,
+                    sellPerYard: 24000,
+                    notes: '60-inch luxury weave, Rack A'
+                },
+                {
+                    id: 'FB-02',
+                    category: 'Atelier Fabric Stock',
+                    tag: 'BIN-B04',
+                    clientId: '',
+                    name: 'Austrian Voile Guinea Brocade',
+                    type: 'Guinea Brocade / Atiku',
+                    color: '#78350F',
+                    colorName: 'Espresso Gold',
+                    yards: 3.5,
+                    costPerYard: 12000,
+                    sellPerYard: 18500,
+                    notes: 'High-sheen damask for Agbada'
+                },
+                {
+                    id: 'FB-03',
+                    category: 'Client-Supplied Cloth (COM)',
+                    tag: 'COM-ZAI-02',
+                    clientId: 'CL-02',
+                    name: 'Hand-Beaded French Guipure Lace',
+                    type: 'French Lace / Guipure',
+                    color: '#065F46',
+                    colorName: 'Emerald Green',
+                    yards: 5,
+                    costPerYard: 0,
+                    sellPerYard: 0,
+                    notes: 'Supplied by Barr. Zainab with raw silk lining'
+                }
+            ];
+
+            state.orders = [
+                {
+                    id: 'LST-4821',
+                    clientId: 'CL-01',
+                    style: '3-Piece Royal Agbada with Zari Embroidery',
+                    dueDate: offsetDate(0),
+                    stage: 'Embroidery',
+                    tailor: 'Master Musa',
+                    fabricId: 'FB-01',
+                    yardsUsed: 8,
+                    workmanship: 95000,
+                    fabricCost: 192000,
+                    embroideryCost: 45000,
+                    discount: 12000,
+                    amountPaid: 220000,
+                    channel: 'Bank Transfer',
+                    notes: 'Champagne gold chest spiral motif.',
+                    createdAt: offsetDate(-6)
+                },
+                {
+                    id: 'LST-4822',
+                    clientId: 'CL-02',
+                    style: 'Corset Aso-Ebi Reception Gown',
+                    dueDate: offsetDate(1),
+                    stage: 'Ready',
+                    tailor: 'Madame Eunice',
+                    fabricId: 'FB-03',
+                    yardsUsed: 5,
+                    workmanship: 115000,
+                    fabricCost: 0,
+                    embroideryCost: 25000,
+                    discount: 0,
+                    amountPaid: 100000,
+                    channel: 'POS',
+                    notes: 'Client-supplied French lace. Final steam press done.',
+                    createdAt: offsetDate(-9)
+                },
+                {
+                    id: 'LST-4823',
+                    clientId: 'CL-03',
+                    style: 'Senator Kaftan & Tapered Trouser Set',
+                    dueDate: offsetDate(4),
+                    stage: 'Fitting',
+                    tailor: 'Master Musa',
+                    fabricId: 'FB-01',
+                    yardsUsed: 4,
+                    workmanship: 55000,
+                    fabricCost: 96000,
+                    embroideryCost: 0,
+                    discount: 1000,
+                    amountPaid: 150000,
+                    channel: 'Cash',
+                    notes: 'Hidden cuff links & monogrammed pocket.',
+                    createdAt: offsetDate(-3)
+                }
+            ];
+
+            saveState();
+            if (notify) {
+                showToast('Demo atelier records restored.');
+                navigateTo(currentActiveView);
+            }
+        }
+
+        function clearDemoDataFreshStart() {
+            state.clients = [];
+            state.fabrics = [];
+            state.orders = [];
+            saveState();
+            showToast('Demo data cleared. Ready for live commercial use.');
+            navigateTo('dashboard');
+        }
+
+        // ==================== 5. NAVIGATION & SIDEBAR COLLAPSE ====================
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('desktop-sidebar');
+            sidebar.classList.toggle('w-68');
+            sidebar.classList.toggle('lg:w-72');
+            sidebar.classList.toggle('w-20');
+            document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden'));
+        }
+
+        function navigateTo(view) {
+            currentActiveView = view;
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`view-${view}`);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop Nav Active State
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === view) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold bg-accent text-ink shadow-xs transition-all';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-stone-300 hover:text-white hover:bg-charcoal transition-all';
+                }
+            });
+
+            // Mobile Bottom Nav Active State
+            const mobActiveTarget = (view === 'deliveries' || view === 'settings') ? 'more' : view;
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                if (btn.dataset.mobNav === mobActiveTarget) {
+                    btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-bold text-ink bg-accent-soft transition';
+                } else {
+                    btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-[10px] font-semibold text-muted transition';
+                }
+            });
+
+            if (view === 'dashboard') renderDashboard();
+            if (view === 'clients') renderClients();
+            if (view === 'fabrics') renderFabrics();
+            if (view === 'orders') renderOrders();
+            if (view === 'deliveries') renderDeliveries();
+            lucide.createIcons();
+        }
+
+        // Order Billing Helper (Includes Tax/VAT %)
+        function getOrderBill(order) {
+            const subtotal = Math.max(0, (Number(order.workmanship) || 0) + (Number(order.fabricCost) || 0) + (Number(order.embroideryCost) || 0) - (Number(order.discount) || 0));
+            const taxAmount = Math.round(subtotal * ((Number(state.settings.taxRate) || 0) / 100));
+            const total = subtotal + taxAmount;
+            const paid = Number(order.amountPaid) || 0;
+            const balance = Math.max(0, total - paid);
+            return { subtotal, taxAmount, total, paid, balance };
+        }
+
+        function getDueStatus(dueDateStr, stage) {
+            if (stage === 'Delivered') return { label: 'Delivered', cls: 'bg-emerald-soft text-emerald' };
+            const todayStr = new Date().toISOString().split('T')[0];
+            const diff = Math.ceil((new Date(dueDateStr) - new Date(todayStr)) / (1000 * 60 * 60 * 24));
+            if (diff < 0) return { label: `Overdue ${Math.abs(diff)}d`, cls: 'bg-burgundy-soft text-burgundy' };
+            if (diff === 0) return { label: 'Due Today', cls: 'bg-amber-100 text-amber-900' };
+            if (diff <= 3) return { label: `Due in ${diff}d`, cls: 'bg-accent-soft text-accent-dark' };
+            return { label: dueDateStr, cls: 'bg-alabaster text-muted' };
+        }
+
+        // ==================== 6. DASHBOARD & GLOBAL SEARCH ====================
+        function handleGlobalSearch() {
+            const q = (document.getElementById('global-quick-search').value || '').trim().toLowerCase();
+            const box = document.getElementById('global-search-results');
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const matchedOrders = state.orders.filter(o => {
+                const c = state.clients.find(cl => cl.id === o.clientId);
+                return o.id.toLowerCase().includes(q) || o.style.toLowerCase().includes(q) || (c && (c.name.toLowerCase().includes(q) || c.phone.includes(q)));
+            });
+            const matchedClients = state.clients.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+
+            if (matchedOrders.length === 0 && matchedClients.length === 0) {
+                box.innerHTML = `<div class="p-4 text-xs text-muted text-center">No matching tracking code, client, or phone.</div>`;
+            } else {
+                box.innerHTML = [
+                    ...matchedOrders.map(o => {
+                        const c = state.clients.find(cl => cl.id === o.clientId);
+                        return `<button onclick="openOrderModal('${o.id}'); document.getElementById('global-search-results').classList.add('hidden');" class="w-full p-3 text-left hover:bg-ivory flex items-center justify-between text-xs">
+                            <div><span class="font-num font-bold text-accent-dark">${o.id}</span> • <strong>${c ? c.name : ''}</strong><div class="text-muted truncate max-w-[200px]">${o.style}</div></div>
+                            <span class="px-2 py-0.5 rounded bg-alabaster font-semibold">${o.stage}</span>
+                        </button>`;
+                    }),
+                    ...matchedClients.map(c => `<button onclick="openClientModal('${c.id}'); document.getElementById('global-search-results').classList.add('hidden');" class="w-full p-3 text-left hover:bg-ivory flex items-center justify-between text-xs">
+                        <div><strong>${c.name}</strong><div class="font-num text-muted">${c.phone}</div></div>
+                        <span class="text-accent-dark font-bold">Client Profile</span>
+                    </button>`)
+                ].join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function renderDashboard() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const activeOrders = state.orders.filter(o => o.stage !== 'Delivered');
+            const dueOrOverdue = activeOrders.filter(o => o.dueDate <= todayStr);
+
+            let revCollected = 0;
+            let outstandingBal = 0;
+            state.orders.forEach(o => {
+                const { paid, balance } = getOrderBill(o);
+                revCollected += paid;
+                outstandingBal += balance;
+            });
+
+            const kpiData = [
+                { label: 'Active Orders', val: activeOrders.length, sub: 'In workshop pipeline', icon: 'scissors', iconCls: 'bg-accent-soft text-accent-dark' },
+                { label: 'Due Today / Overdue', val: dueOrOverdue.length, sub: 'Priority deadlines', icon: 'clock-alert', iconCls: 'bg-burgundy-soft text-burgundy' },
+                { label: 'Revenue Collected', val: fmtMoney(revCollected), sub: 'Confirmed payments', icon: 'wallet', iconCls: 'bg-emerald-soft text-emerald' },
+                { label: 'Outstanding Balances', val: fmtMoney(outstandingBal), sub: 'Pending client balances', icon: 'receipt', iconCls: 'bg-alabaster text-ink' }
+            ];
+
+            document.getElementById('dashboard-kpis').innerHTML = kpiData.map(k => `
+                <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-muted">${k.label}</span>
+                        <div class="w-8 h-8 rounded-xl ${k.iconCls} flex items-center justify-center shrink-0">
+                            <i data-lucide="${k.icon}" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="font-num text-xl sm:text-2xl font-bold text-ink truncate">${k.val}</div>
+                        <p class="text-[11px] text-muted mt-0.5">${k.sub}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Urgent Delivery & Fitting Queue
+            const queueEl = document.getElementById('dashboard-urgent-queue');
+            const urgentList = [...activeOrders].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 5);
+            if (urgentList.length === 0) {
+                queueEl.innerHTML = `<div class="text-center py-8 text-xs text-muted">No pending workshop items. Tap "+ New Order" to begin.</div>`;
+            } else {
+                queueEl.innerHTML = urgentList.map(o => {
+                    const c = state.clients.find(cl => cl.id === o.clientId);
+                    const due = getDueStatus(o.dueDate, o.stage);
+                    const nextStage = STAGES[Math.min(STAGES.length - 1, STAGES.indexOf(o.stage) + 1)];
+                    return `
+                        <div class="p-3.5 rounded-xl bg-ivory border border-stone-200/80 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-num text-xs font-bold text-accent-dark">${o.id}</span>
+                                    <span class="font-bold text-sm text-ink truncate">${c ? c.name : 'Client'}</span>
+                                </div>
+                                <p class="text-xs text-muted truncate mt-0.5">${o.style}</p>
+                                <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-white border border-stone-200 text-[11px] font-bold text-ink">${o.stage}</span>
+                            </div>
+                            <div class="text-right shrink-0 flex flex-col items-end gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${due.cls}">${due.label}</span>
+                                <button onclick="advanceStageOneTap('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-ink text-white text-[11px] font-bold hover:bg-charcoal active:scale-95 transition">
+                                    → ${nextStage}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Active Workshop Orders Table
+            const tableEl = document.getElementById('dashboard-orders-table');
+            if (state.orders.length === 0) {
+                tableEl.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-muted">No orders recorded yet.</td></tr>`;
+            } else {
+                tableEl.innerHTML = state.orders.slice(-5).reverse().map(o => {
+                    const c = state.clients.find(cl => cl.id === o.clientId);
+                    const { total, balance } = getOrderBill(o);
+                    return `
+                        <tr class="hover:bg-ivory/70">
+                            <td class="py-3 pr-2">
+                                <div class="font-num text-xs font-bold text-accent-dark">${o.id}</div>
+                                <div class="font-bold text-sm text-ink">${c ? c.name : 'Client'}</div>
+                                <div class="text-xs text-muted truncate max-w-[200px]">${o.style}</div>
+                            </td>
+                            <td class="py-3 pr-2"><span class="px-2.5 py-1 rounded-lg bg-alabaster text-xs font-semibold">${o.stage}</span></td>
+                            <td class="py-3 text-right font-num font-bold text-xs sm:text-sm">${fmtMoney(total)}</td>
+                            <td class="py-3 text-right font-num font-bold text-xs sm:text-sm ${balance > 0 ? 'text-burgundy' : 'text-emerald'}">${balance > 0 ? fmtMoney(balance) : 'Settled'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function advanceStageOneTap(orderId) {
+            const idx = state.orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            const cur = STAGES.indexOf(state.orders[idx].stage);
+            if (cur < STAGES.length - 1) {
+                state.orders[idx].stage = STAGES[cur + 1];
+                saveState();
+                showToast(`Order ${orderId} moved to ${state.orders[idx].stage}`);
+                navigateTo(currentActiveView);
+            }
+        }
+
+        // ==================== 7. CLIENTS & MEASUREMENTS ====================
+        function renderClients() {
+            const q = (document.getElementById('client-search').value || '').toLowerCase();
+            const cat = document.getElementById('client-category-filter').value;
+
+            const filtered = state.clients.filter(c => {
+                const matchCat = cat === 'ALL' || c.category === cat;
+                const matchQ = c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            const grid = document.getElementById('clients-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-muted">No clients found. Tap "Add Client & Measurements" to register a customer.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const m = c.measurements || {};
+                const cleanPhone = (c.phone || '').replace(/[^0-9]/g, '');
+                const chips = [
+                    m.chest ? `Chest ${m.chest}"` : null,
+                    m.waist ? `Waist ${m.waist}"` : null,
+                    m.shoulder ? `Shld ${m.shoulder}"` : null,
+                    m.sleeve ? `Slv ${m.sleeve}"` : null,
+                    m.topLength ? `Top ${m.topLength}"` : null,
+                    m.trouserLength ? `Trs ${m.trouserLength}"` : null
+                ].filter(Boolean).slice(0, 4);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent-soft text-accent-dark">${c.category}</span>
+                                    <h3 class="font-display text-xl font-bold text-ink mt-1.5">${c.name}</h3>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="font-num text-xs text-muted">${c.phone}</span>
+                                        ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" class="px-2 py-0.5 rounded-md bg-emerald-soft text-emerald text-[10px] font-bold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp</a>` : ''}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="printMeasurementCard('${c.id}')" title="Print / Share Measurement Card" class="p-2 rounded-xl bg-ivory hover:bg-accent-soft text-ink">
+                                        <i data-lucide="ruler" class="w-4 h-4 text-accent-dark"></i>
+                                    </button>
+                                    <button onclick="openClientModal('${c.id}')" title="Edit Client" class="p-2 rounded-xl bg-ivory hover:bg-stone-200 text-ink">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 pt-3 border-t border-stone-100">
+                                <div class="text-[11px] text-muted mb-2 flex justify-between">
+                                    <span>${c.profileLabel || 'Bespoke Profile'}</span>
+                                    <span class="font-semibold text-ink">${c.fit || ''}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${chips.map(ch => `<span class="px-2 py-1 rounded-lg bg-alabaster font-num text-[11px] font-semibold text-charcoal">${ch}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+                            <button onclick="copyMeasurementText('${c.id}')" class="text-xs font-bold text-muted hover:text-ink flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Specs
+                            </button>
+                            <button onclick="openOrderModal(null, '${c.id}')" class="text-xs font-bold text-accent-dark hover:underline flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Order
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openClientModal(clientId = null) {
+            document.getElementById('form-client').reset();
+            document.getElementById('client-id').value = clientId || '';
+            document.getElementById('modal-client-title').textContent = clientId ? 'Edit Client & Measurements' : 'Add Client & Bespoke Measurements';
+
+            const mKeys = ['neck', 'shoulder', 'chest', 'underbust', 'topLength', 'agbadaLength', 'agbadaSpan', 'sleeve', 'bicep', 'wrist', 'waist', 'hip', 'trouserLength', 'thigh', 'knee', 'calf', 'ankle'];
+            if (clientId) {
+                const c = state.clients.find(item => item.id === clientId);
+                if (c) {
+                    document.getElementById('client-name').value = c.name;
+                    document.getElementById('client-phone').value = c.phone;
+                    document.getElementById('client-category').value = c.category;
+                    document.getElementById('client-profile-label').value = c.profileLabel || '';
+                    document.getElementById('client-fit').value = c.fit || 'Classic / Regular Fit';
+                    document.getElementById('client-notes').value = c.notes || '';
+                    mKeys.forEach(k => {
+                        const el = document.getElementById(`m-${k}`);
+                        if (el) el.value = (c.measurements && c.measurements[k]) || '';
+                    });
+                }
+            }
+            openModal('modal-client');
+        }
+
+        function saveClient(e) {
+            e.preventDefault();
+            const id = document.getElementById('client-id').value;
+            const mKeys = ['neck', 'shoulder', 'chest', 'underbust', 'topLength', 'agbadaLength', 'agbadaSpan', 'sleeve', 'bicep', 'wrist', 'waist', 'hip', 'trouserLength', 'thigh', 'knee', 'calf', 'ankle'];
+            const measurements = {};
+            mKeys.forEach(k => measurements[k] = document.getElementById(`m-${k}`).value.trim());
+
+            const data = {
+                id: id || 'CL-' + Math.floor(100 + Math.random() * 900),
+                name: document.getElementById('client-name').value.trim(),
+                phone: document.getElementById('client-phone').value.trim(),
+                category: document.getElementById('client-category').value,
+                profileLabel: document.getElementById('client-profile-label').value.trim(),
+                fit: document.getElementById('client-fit').value,
+                notes: document.getElementById('client-notes').value.trim(),
+                measurements
+            };
+
+            if (id) {
+                const idx = state.clients.findIndex(c => c.id === id);
+                if (idx !== -1) state.clients[idx] = data;
+                showToast('Client profile updated.');
+            } else {
+                state.clients.push(data);
+                showToast('New client saved.');
+            }
+            saveState();
+            closeModal('modal-client');
+            renderClients();
+        }
+
+        function copyMeasurementText(clientId) {
+            const c = state.clients.find(item => item.id === clientId);
+            if (!c) return;
+            const lines = Object.entries(c.measurements || {}).filter(([, v]) => v).map(([k, v]) => `${k.toUpperCase()}: ${v}"`).join(' | ');
+            const text = `${state.settings.shopName} — ${c.name} (${c.fit})\n${lines}\nNotes: ${c.notes || 'None'}`;
+            const tmp = document.createElement('textarea');
+            tmp.value = text;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('Measurement sheet copied for WhatsApp!');
+        }
+
+        // ==================== 8. CLOTH & FABRIC VAULT ====================
+        function setFabricTab(tab) {
+            currentFabricTab = tab;
+            renderFabrics();
+        }
+
+        function renderFabrics() {
+            document.querySelectorAll('.fab-tab').forEach(btn => {
+                btn.className = btn.dataset.fabTab === currentFabricTab
+                    ? 'fab-tab px-4 py-2 rounded-xl text-xs font-bold bg-ink text-white transition'
+                    : 'fab-tab px-4 py-2 rounded-xl text-xs font-bold bg-ivory text-muted hover:text-ink transition';
+            });
+
+            const q = (document.getElementById('fabric-search').value || '').toLowerCase();
+            const filtered = state.fabrics.filter(f => {
+                const matchTab = currentFabricTab === 'ALL' || f.category === currentFabricTab;
+                const cl = state.clients.find(c => c.id === f.clientId);
+                const matchQ = f.name.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q) || (cl && cl.name.toLowerCase().includes(q));
+                return matchTab && matchQ;
+            });
+
+            const grid = document.getElementById('fabrics-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-muted">No textiles in this view. Tap "Log Fabric / Client Cloth" to add inventory.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(f => {
+                const isCom = f.category === 'Client-Supplied Cloth (COM)';
+                const cl = isCom ? state.clients.find(c => c.id === f.clientId) : null;
+                const lowStock = !isCom && Number(f.yards) <= 4;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs flex flex-col justify-between space-y-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-xl border border-stone-300 shrink-0" style="background-color: ${f.color || '#18181B'}"></span>
+                                    <div>
+                                        <span class="font-num text-[11px] font-bold text-accent-dark">${f.tag} • ${f.colorName || ''}</span>
+                                        <h3 class="font-display text-lg font-bold text-ink leading-tight">${f.name}</h3>
+                                    </div>
+                                </div>
+                                <button onclick="openFabricModal('${f.id}')" class="p-2 rounded-xl bg-ivory hover:bg-stone-200 text-ink"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            </div>
+
+                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isCom ? 'bg-emerald-soft text-emerald' : 'bg-accent-soft text-accent-dark'}">
+                                    ${isCom ? `COM: ${cl ? cl.name : 'Client Cloth'}` : 'Atelier Stock'}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-alabaster text-charcoal">${f.type}</span>
+                                ${lowStock ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-burgundy-soft text-burgundy">Low Stock</span>' : ''}
+                            </div>
+                            ${f.notes ? `<p class="text-xs text-muted mt-2.5">${f.notes}</p>` : ''}
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                            <span class="font-num font-bold text-ink">${f.yards} Yards</span>
+                            ${isCom ? '<span class="text-emerald font-bold">Client Owned</span>' : `<span class="font-num font-bold text-accent-dark">${fmtMoney(f.sellPerYard)}/yd</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleFabricCategoryFields() {
+            const isCom = document.getElementById('fabric-category').value === 'Client-Supplied Cloth (COM)';
+            document.getElementById('fabric-com-client-box').classList.toggle('hidden', !isCom);
+            document.getElementById('fabric-cost-wrap').classList.toggle('hidden', isCom);
+            document.getElementById('fabric-sell-wrap').classList.toggle('hidden', isCom);
+        }
+
+        function openFabricModal(fabricId = null) {
+            document.getElementById('form-fabric').reset();
+            document.getElementById('fabric-id').value = fabricId || '';
+            document.getElementById('fabric-client-id').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+
+            if (fabricId) {
+                const f = state.fabrics.find(item => item.id === fabricId);
+                if (f) {
+                    document.getElementById('fabric-category').value = f.category;
+                    document.getElementById('fabric-tag').value = f.tag;
+                    document.getElementById('fabric-client-id').value = f.clientId || '';
+                    document.getElementById('fabric-name').value = f.name;
+                    document.getElementById('fabric-type').value = f.type;
+                    document.getElementById('fabric-color').value = f.color || '#18181B';
+                    document.getElementById('fabric-color-name').value = f.colorName || '';
+                    document.getElementById('fabric-yards').value = f.yards;
+                    document.getElementById('fabric-cost-yard').value = f.costPerYard || 0;
+                    document.getElementById('fabric-sell-yard').value = f.sellPerYard || 0;
+                    document.getElementById('fabric-notes').value = f.notes || '';
+                }
+            }
+            toggleFabricCategoryFields();
+            openModal('modal-fabric');
+        }
+
+        function saveFabric(e) {
+            e.preventDefault();
+            const id = document.getElementById('fabric-id').value;
+            const category = document.getElementById('fabric-category').value;
+            const isCom = category === 'Client-Supplied Cloth (COM)';
+
+            const data = {
+                id: id || 'FB-' + Math.floor(100 + Math.random() * 900),
+                category,
+                tag: document.getElementById('fabric-tag').value.trim(),
+                clientId: isCom ? document.getElementById('fabric-client-id').value : '',
+                name: document.getElementById('fabric-name').value.trim(),
+                type: document.getElementById('fabric-type').value,
+                color: document.getElementById('fabric-color').value,
+                colorName: document.getElementById('fabric-color-name').value.trim(),
+                yards: Number(document.getElementById('fabric-yards').value) || 0,
+                costPerYard: isCom ? 0 : (Number(document.getElementById('fabric-cost-yard').value) || 0),
+                sellPerYard: isCom ? 0 : (Number(document.getElementById('fabric-sell-yard').value) || 0),
+                notes: document.getElementById('fabric-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = state.fabrics.findIndex(f => f.id === id);
+                if (idx !== -1) state.fabrics[idx] = data;
+                showToast('Fabric updated.');
+            } else {
+                state.fabrics.push(data);
+                showToast('Fabric added to vault.');
+            }
+            saveState();
+            closeModal('modal-fabric');
+            renderFabrics();
+        }
+
+        // ==================== 9. ORDERS, COSTING & PAYMENT LEDGER ====================
+        function setOrderStagePill(st) {
+            currentOrderStagePill = st;
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const pills = ['ALL', ...STAGES];
+            document.getElementById('order-stage-pills').innerHTML = pills.map(st => {
+                const count = st === 'ALL' ? state.orders.length : state.orders.filter(o => o.stage === st).length;
+                const active = currentOrderStagePill === st;
+                return `<button onclick="setOrderStagePill('${st}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-ink text-white' : 'bg-ivory text-muted hover:text-ink'}">${st === 'ALL' ? 'All' : st} (${count})</button>`;
+            }).join('');
+
+            const q = (document.getElementById('order-search').value || '').toLowerCase();
+            const payFilter = document.getElementById('order-payment-filter').value;
+
+            const filtered = state.orders.filter(o => {
+                const cl = state.clients.find(c => c.id === o.clientId);
+                const { balance } = getOrderBill(o);
+                const matchSt = currentOrderStagePill === 'ALL' || o.stage === currentOrderStagePill;
+                const matchPay = payFilter === 'ALL' || (payFilter === 'BALANCE_DUE' && balance > 0) || (payFilter === 'PAID_FULL' && balance === 0);
+                const matchQ = o.id.toLowerCase().includes(q) || o.style.toLowerCase().includes(q) || (cl && cl.name.toLowerCase().includes(q)) || (o.tailor || '').toLowerCase().includes(q);
+                return matchSt && matchPay && matchQ;
+            });
+
+            const list = document.getElementById('orders-list');
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-muted">No orders match your filter.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.slice().reverse().map(o => {
+                const cl = state.clients.find(c => c.id === o.clientId);
+                const fab = state.fabrics.find(f => f.id === o.fabricId);
+                const { total, paid, balance } = getOrderBill(o);
+                const due = getDueStatus(o.dueDate, o.stage);
+                const pct = Math.round(((STAGES.indexOf(o.stage) + 1) / STAGES.length) * 100);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-num text-xs font-bold text-accent-dark">${o.id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${due.cls}">${due.label}</span>
+                                    <span class="text-xs text-muted">• Tailor: <strong class="text-ink">${o.tailor || 'Unassigned'}</strong></span>
+                                </div>
+                                <h3 class="font-display text-xl font-bold text-ink mt-1">${o.style}</h3>
+                                <p class="text-xs text-muted mt-0.5">
+                                    Client: <strong class="text-ink">${cl ? cl.name : 'Unknown'}</strong>
+                                    ${fab ? ` • Fabric: ${fab.name} (${o.yardsUsed} yds)` : ' • Client Supplied Cloth'}
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-3.5 bg-ivory px-4 py-2.5 rounded-xl border border-stone-200/80 font-num shrink-0">
+                                <div>
+                                    <span class="block font-sans text-[10px] uppercase text-muted font-bold">Total</span>
+                                    <span class="text-xs sm:text-sm font-bold text-ink">${fmtMoney(total)}</span>
+                                </div>
+                                <div class="h-6 w-px bg-stone-200"></div>
+                                <div>
+                                    <span class="block font-sans text-[10px] uppercase text-muted font-bold">Paid (${o.channel})</span>
+                                    <span class="text-xs sm:text-sm font-bold text-emerald">${fmtMoney(paid)}</span>
+                                </div>
+                                <div class="h-6 w-px bg-stone-200"></div>
+                                <div>
+                                    <span class="block font-sans text-[10px] uppercase text-muted font-bold">Balance</span>
+                                    <span class="text-xs sm:text-sm font-bold ${balance > 0 ? 'text-burgundy' : 'text-emerald'}">${balance > 0 ? fmtMoney(balance) : 'Settled'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold text-ink">Stage: <span class="text-accent-dark">${o.stage}</span></span>
+                                <span class="font-num text-muted">${pct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-alabaster rounded-full overflow-hidden">
+                                <div class="h-full bg-accent transition-all" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="setOrderStageDirect('${o.id}', this.value)" class="px-3 py-1.5 rounded-xl bg-alabaster border border-stone-200 text-xs font-bold text-ink">
+                                    ${STAGES.map(s => `<option value="${s}" ${o.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                ${balance > 0 ? `<button onclick="openPaymentModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-soft text-emerald hover:bg-emerald hover:text-white text-xs font-bold transition">+ Log Payment</button>` : ''}
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="copyWhatsAppInvoice('${o.id}')" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-emerald-soft text-ink text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald"></i> WhatsApp Bill
+                                </button>
+                                <button onclick="openPrintInvoice('${o.id}')" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-accent-soft text-ink text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5 text-accent-dark"></i> Receipt
+                                </button>
+                                <button onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-stone-200 text-ink text-xs font-bold">Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openOrderModal(orderId = null, preselectedClientId = null) {
+            if (!orderId && !isLicenseValid()) {
+                showToast('License expired. Renew license to create new orders.', 'error');
+                openLicenseModal();
+                return;
+            }
+            if (state.clients.length === 0) {
+                showToast('Please add a client first.', 'error');
+                openClientModal();
+                return;
+            }
+
+            document.getElementById('form-order').reset();
+            const code = orderId || generateTrackingCode();
+            document.getElementById('order-id').value = orderId || '';
+            document.getElementById('modal-order-code').textContent = code;
+            document.getElementById('modal-order-title').textContent = orderId ? 'Edit Bespoke Order' : 'New Bespoke Order';
+
+            document.getElementById('order-client-id').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+            document.getElementById('order-fabric-id').innerHTML = `<option value="">-- Unlisted Client Cloth --</option>` +
+                state.fabrics.map(f => `<option value="${f.id}">${f.tag} • ${f.name} (${f.yards} yds)</option>`).join('');
+
+            const defaultDue = new Date();
+            defaultDue.setDate(defaultDue.getDate() + 7);
+            document.getElementById('order-due-date').value = defaultDue.toISOString().split('T')[0];
+
+            if (preselectedClientId) document.getElementById('order-client-id').value = preselectedClientId;
+
+            if (orderId) {
+                const o = state.orders.find(item => item.id === orderId);
+                if (o) {
+                    document.getElementById('order-client-id').value = o.clientId;
+                    document.getElementById('order-style').value = o.style;
+                    document.getElementById('order-due-date').value = o.dueDate;
+                    document.getElementById('order-stage').value = o.stage;
+                    document.getElementById('order-tailor').value = o.tailor || '';
+                    document.getElementById('order-fabric-id').value = o.fabricId || '';
+                    document.getElementById('order-yards').value = o.yardsUsed || 0;
+                    document.getElementById('cost-workmanship').value = o.workmanship || 0;
+                    document.getElementById('cost-fabric').value = o.fabricCost || 0;
+                    document.getElementById('cost-embroidery').value = o.embroideryCost || 0;
+                    document.getElementById('cost-discount').value = o.discount || 0;
+                    document.getElementById('cost-paid').value = o.amountPaid || 0;
+                    document.getElementById('cost-channel').value = o.channel || 'Bank Transfer';
+                    document.getElementById('order-notes').value = o.notes || '';
+                }
+            }
+            calculateOrderBill();
+            openModal('modal-order');
+        }
+
+        function handleOrderFabricChange() {
+            const fabId = document.getElementById('order-fabric-id').value;
+            const yards = Number(document.getElementById('order-yards').value) || 0;
+            if (fabId) {
+                const fab = state.fabrics.find(f => f.id === fabId);
+                if (fab && fab.category === 'Atelier Fabric Stock') {
+                    document.getElementById('cost-fabric').value = yards * (Number(fab.sellPerYard) || 0);
+                } else {
+                    document.getElementById('cost-fabric').value = 0;
+                }
+            }
+            calculateOrderBill();
+        }
+
+        function calculateOrderBill() {
+            const tempOrder = {
+                workmanship: document.getElementById('cost-workmanship').value,
+                fabricCost: document.getElementById('cost-fabric').value,
+                embroideryCost: document.getElementById('cost-embroidery').value,
+                discount: document.getElementById('cost-discount').value,
+                amountPaid: document.getElementById('cost-paid').value
+            };
+            const { total, balance } = getOrderBill(tempOrder);
+            document.getElementById('bill-total-preview').textContent = fmtMoney(total);
+            document.getElementById('bill-balance-preview').textContent = fmtMoney(balance);
+        }
+
+        function saveOrder(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('order-id').value;
+            const code = document.getElementById('modal-order-code').textContent;
+            const fabId = document.getElementById('order-fabric-id').value;
+            const yardsUsed = Number(document.getElementById('order-yards').value) || 0;
+
+            const data = {
+                id: existingId || code,
+                clientId: document.getElementById('order-client-id').value,
+                style: document.getElementById('order-style').value.trim(),
+                dueDate: document.getElementById('order-due-date').value,
+                stage: document.getElementById('order-stage').value,
+                tailor: document.getElementById('order-tailor').value.trim(),
+                fabricId: fabId,
+                yardsUsed,
+                workmanship: Number(document.getElementById('cost-workmanship').value) || 0,
+                fabricCost: Number(document.getElementById('cost-fabric').value) || 0,
+                embroideryCost: Number(document.getElementById('cost-embroidery').value) || 0,
+                discount: Number(document.getElementById('cost-discount').value) || 0,
+                amountPaid: Number(document.getElementById('cost-paid').value) || 0,
+                channel: document.getElementById('cost-channel').value,
+                notes: document.getElementById('order-notes').value.trim(),
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+
+            if (existingId) {
+                const idx = state.orders.findIndex(o => o.id === existingId);
+                if (idx !== -1) {
+                    data.createdAt = state.orders[idx].createdAt;
+                    state.orders[idx] = data;
+                }
+                showToast(`Order ${data.id} updated.`);
+            } else {
+                if (fabId && yardsUsed > 0) {
+                    const fIdx = state.fabrics.findIndex(f => f.id === fabId);
+                    if (fIdx !== -1) state.fabrics[fIdx].yards = Math.max(0, Number(state.fabrics[fIdx].yards) - yardsUsed);
+                }
+                state.orders.push(data);
+                showToast(`Order ${data.id} created.`);
+            }
+
+            saveState();
+            closeModal('modal-order');
+            navigateTo(currentActiveView);
+        }
+
+        function setOrderStageDirect(orderId, stage) {
+            const idx = state.orders.findIndex(o => o.id === orderId);
+            if (idx !== -1) {
+                state.orders[idx].stage = stage;
+                saveState();
+                showToast(`Order ${orderId} → ${stage}`);
+                navigateTo(currentActiveView);
+            }
+        }
+
+        function openPaymentModal(orderId) {
+            const o = state.orders.find(item => item.id === orderId);
+            if (!o) return;
+            const cl = state.clients.find(c => c.id === o.clientId);
+            const { balance } = getOrderBill(o);
+
+            document.getElementById('pay-order-id').value = o.id;
+            document.getElementById('pay-code').textContent = o.id;
+            document.getElementById('pay-client').textContent = cl ? cl.name : 'Client';
+            document.getElementById('pay-balance').textContent = fmtMoney(balance);
+            document.getElementById('pay-amount').value = balance;
+            openModal('modal-payment');
+        }
+
+        function submitInstallment(e) {
+            e.preventDefault();
+            const id = document.getElementById('pay-order-id').value;
+            const amt = Number(document.getElementById('pay-amount').value) || 0;
+            const ch = document.getElementById('pay-channel').value;
+
+            const idx = state.orders.findIndex(o => o.id === id);
+            if (idx !== -1 && amt > 0) {
+                state.orders[idx].amountPaid = (Number(state.orders[idx].amountPaid) || 0) + amt;
+                state.orders[idx].channel = ch;
+                saveState();
+                showToast(`Recorded ${fmtMoney(amt)} via ${ch}.`);
+                closeModal('modal-payment');
+                navigateTo(currentActiveView);
+            }
+        }
+
+        function copyWhatsAppInvoice(orderId) {
+            const o = state.orders.find(item => item.id === orderId);
+            if (!o) return;
+            const cl = state.clients.find(c => c.id === o.clientId);
+            const { total, paid, balance } = getOrderBill(o);
+            const msg = `*${state.settings.shopName} — Bespoke Invoice (${o.id})*\nClient: ${cl ? cl.name : ''}\nOutfit: ${o.style}\nDue Date: ${o.dueDate}\nTotal Bill: ${fmtMoney(total)}\nPaid: ${fmtMoney(paid)}\n*Balance Due: ${fmtMoney(balance)}*\nThank you for your patronage!`;
+            const tmp = document.createElement('textarea');
+            tmp.value = msg;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('WhatsApp invoice summary copied!');
+        }
+
+        // ==================== 10. DELIVERY & PICKUP TRACKER ====================
+        function setDeliveryTab(tab) {
+            currentDeliveryTab = tab;
+            renderDeliveries();
+        }
+
+        function renderDeliveries() {
+            document.querySelectorAll('.del-tab').forEach(btn => {
+                btn.className = btn.dataset.delTab === currentDeliveryTab
+                    ? 'del-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-ink text-white transition'
+                    : 'del-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-stone-200 text-muted hover:text-ink transition';
+            });
+
+            const filtered = state.orders.filter(o => {
+                if (currentDeliveryTab === 'READY') return o.stage === 'Ready';
+                if (currentDeliveryTab === 'FITTING') return o.stage === 'Fitting';
+                if (currentDeliveryTab === 'DELIVERED') return o.stage === 'Delivered';
+                return ['Cutting', 'Sewing', 'Embroidery', 'Finishing'].includes(o.stage);
+            }).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+            const grid = document.getElementById('deliveries-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-muted">No garments in this delivery queue.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(o => {
+                const cl = state.clients.find(c => c.id === o.clientId);
+                const { total, balance } = getOrderBill(o);
+                const due = getDueStatus(o.dueDate, o.stage);
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-2xs flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-num text-xs font-bold text-accent-dark">${o.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${due.cls}">${due.label}</span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-ink mt-1.5">${cl ? cl.name : 'Client'}</h3>
+                            <p class="font-num text-xs text-muted">${cl ? cl.phone : ''}</p>
+                            <p class="text-sm font-semibold text-charcoal mt-2">${o.style}</p>
+
+                            <div class="mt-3 p-3 rounded-xl bg-ivory border border-stone-200/70 flex items-center justify-between text-xs">
+                                <span>Stage: <strong>${o.stage}</strong></span>
+                                <span class="font-num font-bold ${balance > 0 ? 'text-burgundy' : 'text-emerald'}">
+                                    ${balance > 0 ? `Bal: ${fmtMoney(balance)}` : 'Paid Full'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 space-y-2">
+                            ${o.stage !== 'Delivered' ? `
+                                <button onclick="markReadyAndCopyAlert('${o.id}')" class="w-full py-2.5 rounded-xl bg-accent-soft hover:bg-accent hover:text-ink text-accent-dark text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Mark Ready & Copy Pickup Alert
+                                </button>
+                                <button onclick="confirmGarmentHandover('${o.id}')" class="w-full py-2.5 rounded-xl bg-ink hover:bg-charcoal text-white text-xs font-bold transition">
+                                    Confirm Handover
+                                </button>
+                            ` : `
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-emerald font-bold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Delivered (${fmtMoney(total)})</span>
+                                    <button onclick="openPrintInvoice('${o.id}')" class="font-bold text-accent-dark hover:underline">Receipt</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function markReadyAndCopyAlert(orderId) {
+            const idx = state.orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            state.orders[idx].stage = 'Ready';
+            saveState();
+
+            const o = state.orders[idx];
+            const cl = state.clients.find(c => c.id === o.clientId);
+            const { balance } = getOrderBill(o);
+            const msg = `Hello ${cl ? cl.name : 'Valued Client'}, your bespoke outfit (${o.style} • Ref: ${o.id}) at ${state.settings.shopName} is ready for pickup at ${state.settings.address}. ${balance > 0 ? `Remaining balance due: ${fmtMoney(balance)}.` : 'Your bill is fully settled.'}`;
+
+            const tmp = document.createElement('textarea');
+            tmp.value = msg;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+
+            showToast('Marked Ready & Pickup Alert copied!');
+            renderDeliveries();
+        }
+
+        function confirmGarmentHandover(orderId) {
+            const idx = state.orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            const { total, balance } = getOrderBill(state.orders[idx]);
+            if (balance > 0) {
+                // Prompt user via installment modal first
+                openPaymentModal(orderId);
+                showToast(`Settle remaining balance (${fmtMoney(balance)}) before handover.`, 'error');
+                return;
+            }
+            state.orders[idx].amountPaid = total;
+            state.orders[idx].stage = 'Delivered';
+            saveState();
+            showToast('Garment handover confirmed!');
+            renderDeliveries();
+        }
+
+        // ==================== 11. DUAL PRINT ENGINE (A4 & 58MM/80MM THERMAL POS) ====================
+        function setPrintLayout(layout) {
+            currentPrintLayout = layout;
+            const area = document.getElementById('printable-area');
+            const btnA4 = document.getElementById('btn-layout-a4');
+            const btnTh = document.getElementById('btn-layout-thermal');
+            const is58mm = state.settings.thermalWidth === '58mm';
+
+            btnTh.textContent = `${state.settings.thermalWidth || '80mm'} Thermal POS`;
+
+            if (layout === 'THERMAL') {
+                area.classList.remove('max-w-[300px]', 'max-w-[220px]');
+                area.classList.add('thermal-mode', is58mm ? 'max-w-[220px]' : 'max-w-[300px]', 'font-num', 'text-xs');
+                btnTh.className = 'px-2.5 py-1 rounded-lg bg-ink text-white transition';
+                btnA4.className = 'px-2.5 py-1 rounded-lg text-muted hover:text-ink transition';
+            } else {
+                area.classList.remove('thermal-mode', 'max-w-[300px]', 'max-w-[220px]', 'font-num', 'text-xs');
+                btnA4.className = 'px-2.5 py-1 rounded-lg bg-ink text-white transition';
+                btnTh.className = 'px-2.5 py-1 rounded-lg text-muted hover:text-ink transition';
+            }
+            if (currentPrintOrderId) renderInvoiceContent(currentPrintOrderId);
+        }
+
+        function openPrintInvoice(orderId) {
+            currentPrintOrderId = orderId;
+            document.getElementById('print-mode-switcher').classList.remove('hidden');
+            document.getElementById('print-modal-title').textContent = `Receipt & Invoice — ${orderId}`;
+            setPrintLayout(currentPrintLayout);
+            openModal('modal-print');
+        }
+
+        function renderInvoiceContent(orderId) {
+            const o = state.orders.find(item => item.id === orderId);
+            if (!o) return;
+            const cl = state.clients.find(c => c.id === o.clientId);
+            const fab = state.fabrics.find(f => f.id === o.fabricId);
+            const { subtotal, taxAmount, total, paid, balance } = getOrderBill(o);
+            const s = state.settings;
+
+            if (currentPrintLayout === 'THERMAL') {
+                document.getElementById('printable-area').innerHTML = `
+                    <div class="text-center border-b border-dashed border-stone-400 pb-3 mb-3">
+                        <div class="font-bold text-base uppercase">${s.shopName}</div>
+                        <div class="text-[10px]">${s.address}</div>
+                        <div class="text-[10px]">Tel: ${s.phone}</div>
+                    </div>
+                    <div class="text-[11px] space-y-1 border-b border-dashed border-stone-400 pb-2.5 mb-2.5">
+                        <div>ORDER: <strong>${o.id}</strong></div>
+                        <div>DATE: ${o.createdAt} | DUE: ${o.dueDate}</div>
+                        <div>CLIENT: ${cl ? cl.name : ''}</div>
+                        <div>PHONE: ${cl ? cl.phone : ''}</div>
+                        <div>ITEM: ${o.style}</div>
+                    </div>
+                    <div class="text-[11px] space-y-1 border-b border-dashed border-stone-400 pb-2.5 mb-2.5">
+                        <div class="flex justify-between"><span>Workmanship:</span><span>${fmtMoney(o.workmanship)}</span></div>
+                        <div class="flex justify-between"><span>Fabric (${o.yardsUsed}y):</span><span>${fmtMoney(o.fabricCost)}</span></div>
+                        <div class="flex justify-between"><span>Embroidery:</span><span>${fmtMoney(o.embroideryCost)}</span></div>
+                        ${o.discount > 0 ? `<div class="flex justify-between"><span>Discount:</span><span>-${fmtMoney(o.discount)}</span></div>` : ''}
+                        ${taxAmount > 0 ? `<div class="flex justify-between"><span>Tax (${s.taxRate}%):</span><span>${fmtMoney(taxAmount)}</span></div>` : ''}
+                    </div>
+                    <div class="text-xs space-y-1 font-bold border-b border-dashed border-stone-400 pb-2.5 mb-3">
+                        <div class="flex justify-between"><span>TOTAL:</span><span>${fmtMoney(total)}</span></div>
+                        <div class="flex justify-between"><span>PAID (${o.channel}):</span><span>${fmtMoney(paid)}</span></div>
+                        <div class="flex justify-between text-sm"><span>BALANCE DUE:</span><span>${fmtMoney(balance)}</span></div>
+                    </div>
+                    <div class="text-center text-[10px] leading-snug">
+                        <p>${s.footerNote}</p>
+                        <p class="mt-2 font-bold">${s.vendorCredit}</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('printable-area').innerHTML = `
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-start border-b-2 border-ink pb-4">
+                            <div>
+                                <h1 class="font-display text-2xl font-bold text-ink">${s.shopName}</h1>
+                                <p class="text-xs text-accent-dark font-bold uppercase tracking-wider">${s.tagline}</p>
+                                <p class="text-xs text-muted mt-1">${s.address} • ${s.phone}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-2.5 py-1 rounded bg-ink text-accent text-xs font-bold uppercase">Bespoke Receipt</span>
+                                <p class="font-num text-sm font-bold mt-2">${o.id}</p>
+                                <p class="text-xs text-muted">Due: ${o.dueDate}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 bg-ivory p-4 rounded-xl border border-stone-200 text-xs">
+                            <div>
+                                <span class="text-muted uppercase font-bold">Client Details</span>
+                                <p class="font-bold text-sm text-ink mt-0.5">${cl ? cl.name : ''}</p>
+                                <p class="font-num text-muted">${cl ? cl.phone : ''}</p>
+                            </div>
+                            <div>
+                                <span class="text-muted uppercase font-bold">Garment & Fabric</span>
+                                <p class="font-bold text-sm text-ink mt-0.5">${o.style}</p>
+                                <p class="text-muted">${fab ? `${fab.name} (${o.yardsUsed} yds)` : 'Client-Supplied Cloth'}</p>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-stone-200 text-xs uppercase text-muted">
+                                    <th class="py-2">Description</th>
+                                    <th class="py-2 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                <tr><td class="py-2.5">Bespoke Workmanship Fee</td><td class="py-2.5 text-right font-num">${fmtMoney(o.workmanship)}</td></tr>
+                                <tr><td class="py-2.5">Fabric Supply (${o.yardsUsed} Yards)</td><td class="py-2.5 text-right font-num">${fmtMoney(o.fabricCost)}</td></tr>
+                                <tr><td class="py-2.5">Embroidery & Accessories</td><td class="py-2.5 text-right font-num">${fmtMoney(o.embroideryCost)}</td></tr>
+                                ${o.discount > 0 ? `<tr><td class="py-2.5 text-emerald">Discount</td><td class="py-2.5 text-right font-num text-emerald">-${fmtMoney(o.discount)}</td></tr>` : ''}
+                                ${taxAmount > 0 ? `<tr><td class="py-2.5">Workshop Tax / VAT (${s.taxRate}%)</td><td class="py-2.5 text-right font-num">${fmtMoney(taxAmount)}</td></tr>` : ''}
+                            </tbody>
+                        </table>
+
+                        <div class="flex justify-end">
+                            <div class="w-64 space-y-1.5 text-sm border-t border-stone-200 pt-3 font-num">
+                                <div class="flex justify-between font-bold"><span>Total Bill:</span><span>${fmtMoney(total)}</span></div>
+                                <div class="flex justify-between text-emerald"><span>Paid (${o.channel}):</span><span>${fmtMoney(paid)}</span></div>
+                                <div class="flex justify-between font-bold text-base pt-1.5 border-t border-stone-200 ${balance > 0 ? 'text-burgundy' : 'text-emerald'}">
+                                    <span>Balance Due:</span><span>${fmtMoney(balance)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-muted border-t border-stone-100 pt-4 flex justify-between items-end gap-4">
+                            <p class="max-w-md">${s.footerNote}</p>
+                            <span class="font-bold text-ink shrink-0">${s.vendorCredit}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function printMeasurementCard(clientId) {
+            const c = state.clients.find(item => item.id === clientId);
+            if (!c) return;
+            currentPrintOrderId = null;
+            document.getElementById('print-mode-switcher').classList.add('hidden');
+            setPrintLayout('A4');
+            document.getElementById('print-modal-title').textContent = `Measurement Sheet — ${c.name}`;
+
+            const entries = Object.entries(c.measurements || {}).filter(([, v]) => v);
+            document.getElementById('printable-area').innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex justify-between items-start border-b-2 border-ink pb-4">
+                        <div>
+                            <h1 class="font-display text-2xl font-bold text-ink">${state.settings.shopName}</h1>
+                            <p class="text-xs text-muted">Cutting Table Bespoke Measurement Card</p>
+                        </div>
+                        <div class="text-right text-xs">
+                            <p class="font-bold text-ink">${c.name}</p>
+                            <p class="font-num text-muted">${c.phone}</p>
+                        </div>
+                    </div>
+                    <div class="bg-ivory p-3.5 rounded-xl border border-stone-200 flex justify-between text-xs">
+                        <span>Category: <strong>${c.category}</strong></span>
+                        <span>Fit: <strong>${c.fit}</strong></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${entries.map(([k, v]) => `
+                            <div class="p-2.5 rounded-lg border border-stone-200 bg-white">
+                                <span class="text-[10px] uppercase text-muted block font-bold">${k.replace(/([A-Z])/g, ' $1')}</span>
+                                <span class="font-num font-bold text-sm text-ink">${v}"</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${c.notes ? `<div class="p-3 rounded-xl bg-accent-soft text-xs"><strong>Tailor Notes:</strong> ${c.notes}</div>` : ''}
+                </div>
+            `;
+            openModal('modal-print');
+        }
+
+        // ==================== 12. JSON BACKUP & KEYBOARD SHORTCUTS ====================
+        function exportJsonBackup() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${state.settings.shopName.toLowerCase().replace(/\s+/g, '-')}-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('JSON backup exported.');
+        }
+
+        function importJsonBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed.clients && parsed.orders) {
+                        state = { ...state, ...parsed };
+                        saveState();
+                        showToast('Backup restored successfully!');
+                        navigateTo('dashboard');
+                    } else {
+                        showToast('Invalid JSON backup file.', 'error');
+                    }
+                } catch {
+                    showToast('Error reading JSON file.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Windows Desktop Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                openOrderModal();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+                e.preventDefault();
+                toggleSidebarCollapse();
+            }
+            if (e.key === 'Escape') {
+                ['modal-license', 'modal-client', 'modal-fabric', 'modal-order', 'modal-print', 'modal-payment'].forEach(closeModal);
+                document.getElementById('global-search-results').classList.add('hidden');
+            }
+        });
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    state = { ...state, ...JSON.parse(saved) };
+                } catch {
+                    loadSampleAtelierData(false);
+                }
+            } else {
+                loadSampleAtelierData(false);
+            }
+            setupOfflinePwa();
+            applyBrandingAndTheme();
+            navigateTo('dashboard');
+        });
+    </script>
+</body>
+</html>
+```
